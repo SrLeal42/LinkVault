@@ -1,5 +1,6 @@
+import re
 import uuid
-from collections.abc import Generator
+from collections.abc import Generator, Iterator
 
 import pytest
 from app.collections.models import Collection
@@ -376,3 +377,281 @@ def test_collections_batch_link_ids_sync_and_isolation(
     persisted_b1 = db_session.scalar(select(Link).where(Link.id == link_b1.id))
     assert persisted_b1 is not None and persisted_b1.collection_id is None
     assert csrf_b != ""
+
+
+def test_share_and_unshare_collection_lifecycle_idempotency_and_slug_rotation(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    cookie, csrf, user_id = _register_and_get_credentials(client, "col_share_life@linkvault.io")
+    client.cookies.set("linkvault_session", cookie)
+
+    create_res = client.post(
+        "/api/collections",
+        json={"name": "Arquitetura Secreta"},
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert create_res.status_code == 201
+    created = create_res.json()
+    col_id = uuid.UUID(str(created["id"]))
+    initial_updated_at = created["updated_at"]
+
+    db_session.add(
+        Link(
+            user_id=user_id,
+            collection_id=col_id,
+            url="https://fastapi.tiangolo.com",
+            title="FastAPI Docs",
+        )
+    )
+    db_session.commit()
+
+    # 1. DELETE /share em coleção já privada -> 200 idempotente sem alterar updated_at
+    unshare_initial = client.delete(
+        f"/api/collections/{col_id}/share",
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert unshare_initial.status_code == 200
+    assert unshare_initial.json()["visibility"] == "private"
+    assert unshare_initial.json()["public_slug"] is None
+    assert unshare_initial.json()["updated_at"] == initial_updated_at
+    assert unshare_initial.json()["link_count"] == 1
+
+    # 2. POST /share -> torna pública com slug de alta entropia sem vazar o nome
+    share_1 = client.post(
+        f"/api/collections/{col_id}/share",
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert share_1.status_code == 200
+    shared_1_data = share_1.json()
+    first_slug = str(shared_1_data["public_slug"])
+    shared_1_updated_at = shared_1_data["updated_at"]
+
+    assert shared_1_data["visibility"] == "public"
+    assert re.fullmatch(r"[A-Za-z0-9_-]{16,}", first_slug) is not None
+    assert "arquitetura" not in first_slug.lower()
+    assert "secreta" not in first_slug.lower()
+    assert shared_1_data["link_count"] == 1
+
+    # 3. POST /share repetido em coleção já pública -> 200 idempotente preservando slug e updated_at
+    share_idempotent = client.post(
+        f"/api/collections/{col_id}/share",
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert share_idempotent.status_code == 200
+    assert share_idempotent.json()["public_slug"] == first_slug
+    assert share_idempotent.json()["updated_at"] == shared_1_updated_at
+
+    # 4. PATCH direto tentando forçar public_slug -> 422
+    patch_slug = client.patch(
+        f"/api/collections/{col_id}",
+        json={"public_slug": "slug-forcado"},
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert patch_slug.status_code == 422
+
+    # 5. DELETE /share -> revoga compartilhamento e descarta slug no banco
+    unshare_res = client.delete(
+        f"/api/collections/{col_id}/share",
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert unshare_res.status_code == 200
+    assert unshare_res.json()["visibility"] == "private"
+    assert unshare_res.json()["public_slug"] is None
+    assert unshare_res.json()["link_count"] == 1
+
+    db_session.expire_all()
+    persisted = db_session.scalar(select(Collection).where(Collection.id == col_id))
+    assert persisted is not None
+    assert persisted.visibility == "private"
+    assert persisted.public_slug is None
+
+    # 6. Novo POST /share após revogação -> gera slug inédito
+    share_2 = client.post(
+        f"/api/collections/{col_id}/share",
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert share_2.status_code == 200
+    second_slug = str(share_2.json()["public_slug"])
+    assert share_2.json()["visibility"] == "public"
+    assert second_slug != first_slug
+
+
+def test_share_collection_slug_collision_retry_and_exhaustion(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cookie, csrf, _ = _register_and_get_credentials(client, "col_collision@linkvault.io")
+    client.cookies.set("linkvault_session", cookie)
+
+    col_1_id = client.post(
+        "/api/collections",
+        json={"name": "Primeira"},
+        headers={"X-CSRF-Token": csrf},
+    ).json()["id"]
+    col_2_id = client.post(
+        "/api/collections",
+        json={"name": "Segunda"},
+        headers={"X-CSRF-Token": csrf},
+    ).json()["id"]
+    col_3_id = client.post(
+        "/api/collections",
+        json={"name": "Terceira"},
+        headers={"X-CSRF-Token": csrf},
+    ).json()["id"]
+
+    existing_slug = str(
+        client.post(
+            f"/api/collections/{col_1_id}/share",
+            headers={"X-CSRF-Token": csrf},
+        ).json()["public_slug"]
+    )
+
+    # Colisão na 1ª tentativa e sucesso na 2ª tentativa via savepoint
+    slug_sequence: Iterator[str] = iter([existing_slug, "UniqueRetrySlug16"])
+    monkeypatch.setattr(
+        "app.collections.service.generate_public_slug",
+        lambda: next(slug_sequence),
+    )
+    retry_res = client.post(
+        f"/api/collections/{col_2_id}/share",
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert retry_res.status_code == 200
+    assert retry_res.json()["public_slug"] == "UniqueRetrySlug16"
+
+    # Exaustão de todas as tentativas retorna 500 ProblemDetail sem corromper a sessão
+    monkeypatch.setattr(
+        "app.collections.service.generate_public_slug",
+        lambda: existing_slug,
+    )
+    exhausted_res = client.post(
+        f"/api/collections/{col_3_id}/share",
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert exhausted_res.status_code == 500
+    assert exhausted_res.headers["content-type"] == "application/problem+json"
+    assert exhausted_res.json()["type"] == "urn:linkvault:error:internal_server_error"
+
+    still_private = client.get(f"/api/collections/{col_3_id}")
+    assert still_private.status_code == 200
+    assert still_private.json()["visibility"] == "private"
+    assert still_private.json()["public_slug"] is None
+
+
+def test_share_collection_demo_restriction_and_cross_user_isolation(
+    client: TestClient,
+) -> None:
+    cookie_a, csrf_a, _ = _register_and_get_credentials(client, "col_share_a@linkvault.io")
+    cookie_b, csrf_b, _ = _register_and_get_credentials(client, "col_share_b@linkvault.io")
+
+    # Usuário A cria e compartilha coleção
+    client.cookies.set("linkvault_session", cookie_a)
+    col_a_id = client.post(
+        "/api/collections",
+        json={"name": "Coleção de A"},
+        headers={"X-CSRF-Token": csrf_a},
+    ).json()["id"]
+    slug_a = client.post(
+        f"/api/collections/{col_a_id}/share",
+        headers={"X-CSRF-Token": csrf_a},
+    ).json()["public_slug"]
+
+    # Usuário B tenta compartilhar ou revogar a coleção de A -> 404
+    client.cookies.set("linkvault_session", cookie_b)
+    res_b_share = client.post(
+        f"/api/collections/{col_a_id}/share",
+        headers={"X-CSRF-Token": csrf_b},
+    )
+    assert res_b_share.status_code == 404
+    assert res_b_share.json()["type"] == "urn:linkvault:error:not_found"
+
+    res_b_unshare = client.delete(
+        f"/api/collections/{col_a_id}/share",
+        headers={"X-CSRF-Token": csrf_b},
+    )
+    assert res_b_unshare.status_code == 404
+
+    # Usuário Demo: 404 em coleção alheia (sem vazar existência) e 403 na própria coleção
+    demo_res = client.post("/api/auth/demo")
+    assert demo_res.status_code == 201
+    demo_cookie = demo_res.cookies["linkvault_session"]
+    demo_csrf = str(demo_res.json()["csrf_token"])
+    client.cookies.set("linkvault_session", demo_cookie)
+
+    demo_cross = client.post(
+        f"/api/collections/{col_a_id}/share",
+        headers={"X-CSRF-Token": demo_csrf},
+    )
+    assert demo_cross.status_code == 404
+
+    demo_collections = client.get("/api/collections").json()["items"]
+    assert len(demo_collections) > 0
+    demo_col_id = demo_collections[0]["id"]
+
+    demo_own_share = client.post(
+        f"/api/collections/{demo_col_id}/share",
+        headers={"X-CSRF-Token": demo_csrf},
+    )
+    assert demo_own_share.status_code == 403
+    assert demo_own_share.headers["content-type"] == "application/problem+json"
+    assert demo_own_share.json()["type"] == "urn:linkvault:error:forbidden"
+
+    demo_col_after = client.get(f"/api/collections/{demo_col_id}").json()
+    assert demo_col_after["visibility"] == "private"
+    assert demo_col_after["public_slug"] is None
+
+    # Coleção de A segue intacta e pública
+    client.cookies.set("linkvault_session", cookie_a)
+    col_a_after = client.get(f"/api/collections/{col_a_id}").json()
+    assert col_a_after["visibility"] == "public"
+    assert col_a_after["public_slug"] == slug_a
+
+
+def test_share_and_unshare_require_auth_and_csrf_layers(client: TestClient) -> None:
+    random_id = uuid.uuid7()
+    assert client.post(f"/api/collections/{random_id}/share").status_code == 401
+    assert client.delete(f"/api/collections/{random_id}/share").status_code == 401
+
+    cookie, csrf, _ = _register_and_get_credentials(client, "col_share_csrf@linkvault.io")
+    client.cookies.set("linkvault_session", cookie)
+
+    col_id = client.post(
+        "/api/collections",
+        json={"name": "CSRF Share"},
+        headers={"X-CSRF-Token": csrf},
+    ).json()["id"]
+
+    # Sem X-CSRF-Token -> 403
+    no_csrf = client.post(f"/api/collections/{col_id}/share")
+    assert no_csrf.status_code == 403
+    assert no_csrf.json()["type"] == "urn:linkvault:error:csrf_failed"
+
+    # Origin inválido -> 403
+    bad_origin = client.post(
+        f"/api/collections/{col_id}/share",
+        headers={"X-CSRF-Token": csrf, "Origin": "https://evil.example"},
+    )
+    assert bad_origin.status_code == 403
+    assert bad_origin.json()["type"] == "urn:linkvault:error:csrf_failed"
+
+    # Content-Type inválido -> 403
+    bad_ct = client.post(
+        f"/api/collections/{col_id}/share",
+        content="plain",
+        headers={"X-CSRF-Token": csrf, "Content-Type": "text/plain"},
+    )
+    assert bad_ct.status_code == 403
+    assert bad_ct.json()["type"] == "urn:linkvault:error:csrf_failed"
+
+    # Compartilha validamente e testa DELETE sem X-CSRF-Token -> 403
+    assert (
+        client.post(
+            f"/api/collections/{col_id}/share",
+            headers={"X-CSRF-Token": csrf},
+        ).status_code
+        == 200
+    )
+    del_no_csrf = client.delete(f"/api/collections/{col_id}/share")
+    assert del_no_csrf.status_code == 403
+    assert del_no_csrf.json()["type"] == "urn:linkvault:error:csrf_failed"

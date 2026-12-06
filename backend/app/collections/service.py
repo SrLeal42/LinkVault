@@ -3,16 +3,22 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 
 from sqlalchemy import func, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.collections.models import Collection
+from app.auth.models import User
+from app.collections.models import Collection, CollectionVisibility
 from app.collections.schemas import (
     CollectionCreateRequest,
     CollectionResponse,
     CollectionUpdateRequest,
 )
-from app.core.errors import NotFoundError
+from app.core.errors import AppError, ForbiddenError, NotFoundError
+from app.core.security import generate_public_slug
 from app.links.models import Link
+
+MAX_SLUG_GENERATION_ATTEMPTS: int = 5
+PUBLIC_SLUG_UNIQUE_CONSTRAINT: str = "uq_collections_public_slug"
 
 
 def _to_collection_response(collection: Collection, *, link_count: int) -> CollectionResponse:
@@ -211,3 +217,86 @@ def delete_collection(
 ) -> None:
     db.delete(collection)
     db.commit()
+
+
+def _is_public_slug_conflict(err: IntegrityError) -> bool:
+    orig = err.orig
+    diag = getattr(orig, "diag", None)
+    constraint_name = getattr(diag, "constraint_name", None)
+    if constraint_name == PUBLIC_SLUG_UNIQUE_CONSTRAINT:
+        return True
+    return PUBLIC_SLUG_UNIQUE_CONSTRAINT in str(orig)
+
+
+def share_collection(
+    db: Session,
+    *,
+    collection: Collection,
+    user: User,
+) -> CollectionResponse:
+    if user.is_demo:
+        raise ForbiddenError(detail="Contas de demonstração não podem tornar coleções públicas.")
+
+    if collection.visibility == CollectionVisibility.PUBLIC and collection.public_slug is not None:
+        link_count = count_collection_links(
+            db,
+            collection_id=collection.id,
+            user_id=collection.user_id,
+        )
+        return _to_collection_response(collection, link_count=link_count)
+
+    now = datetime.now(UTC)
+    for _ in range(MAX_SLUG_GENERATION_ATTEMPTS):
+        candidate_slug = generate_public_slug()
+        try:
+            with db.begin_nested():
+                collection.visibility = CollectionVisibility.PUBLIC
+                collection.public_slug = candidate_slug
+                collection.updated_at = now
+                db.flush()
+        except IntegrityError as err:
+            if not _is_public_slug_conflict(err):
+                raise
+            continue
+
+        db.commit()
+        link_count = count_collection_links(
+            db,
+            collection_id=collection.id,
+            user_id=collection.user_id,
+        )
+        return _to_collection_response(collection, link_count=link_count)
+
+    raise AppError(
+        status_code=500,
+        title="Erro interno do servidor",
+        detail="Não foi possível gerar um identificador público único. Tente novamente.",
+        error_type="urn:linkvault:error:internal_server_error",
+    )
+
+
+def unshare_collection(
+    db: Session,
+    *,
+    collection: Collection,
+) -> CollectionResponse:
+    if collection.visibility == CollectionVisibility.PRIVATE and collection.public_slug is None:
+        link_count = count_collection_links(
+            db,
+            collection_id=collection.id,
+            user_id=collection.user_id,
+        )
+        return _to_collection_response(collection, link_count=link_count)
+
+    collection.visibility = CollectionVisibility.PRIVATE
+    collection.public_slug = None
+    collection.updated_at = datetime.now(UTC)
+    db.flush()
+    db.commit()
+
+    link_count = count_collection_links(
+        db,
+        collection_id=collection.id,
+        user_id=collection.user_id,
+    )
+    return _to_collection_response(collection, link_count=link_count)

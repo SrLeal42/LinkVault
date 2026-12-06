@@ -36,7 +36,7 @@ Para consultar a especificação técnica e de produto completa da aplicação, 
   - [x] **3.4:** Domínio `links` (validação de URL `http`/`https`, CRUD básico e associação com coleção e tags por nome).
 - [x] Implementar validação, pesquisa (`pg_trgm`), ordenação e paginação por cursor.
 - [x] Implementar o seed automático de dados de exemplo (links, coleções e tags) para novos usuários demo em `app/demo`.
-- [ ] Construir a interface principal da biblioteca:
+- [x] Construir a interface principal da biblioteca:
   - [x] **3.5:** Tokens editoriais e fontes (`Archivo`/`IBM Plex Mono`) em `tokens.css`/`global.css`/`index.html`, ícones SVG base, primitivos de UI (`Button`, `FormField`, `ConfirmDialog`, `Toast`, `EmptyState`), parser RFC 9457 (`ProblemDetail`) e testes unitários.
   - [x] **3.6:** Contexto de autenticação (`AuthProvider` via `/api/auth/me` + CSRF em memória), `ProtectedRoute` e roteamento base.
   - [x] **3.7:** Landing page pública editorial (apresentação, prévia do compartilhamento público, pré-aquecimento `/api/health` e botão **Entrar como demo**).
@@ -46,12 +46,12 @@ Para consultar a especificação técnica e de produto completa da aplicação, 
   - [x] **3.11:** Biblioteca — CRUD de links (`LinkFormDialog` com criação rápida de tags por nome, edição e confirmação de exclusão).
   - [x] **3.12:** Coleções — página `/collections` (listagem com `link_count`, badge `Privada`, affordance explícita de abertura e CRUD) e página contextual `/collections/:collectionId`.
   - [x] **3.13:** Tags — página `/tags` em catálogo compacto (listagem, criação, renomeação com tratamento de `409 Conflict`, atalho de filtro e exclusão).
-- [ ] Garantir e testar o isolamento entre usuários.
+- [x] Garantir e testar o isolamento entre usuários.
 
 ### 1.4. Fase 4 — Compartilhamento público
 
-- [ ] Implementar visibilidade pública e privada.
-- [ ] Gerar slugs imprevisíveis, com invalidação ao revogar.
+- [x] Implementar visibilidade pública e privada.
+- [x] Gerar slugs imprevisíveis, com invalidação ao revogar.
 - [ ] Implementar endpoints públicos somente para leitura.
 - [ ] Implementar a página pública da coleção, com pesquisa e filtros.
 - [ ] Criar a coleção pública de exemplo no seed de produção.

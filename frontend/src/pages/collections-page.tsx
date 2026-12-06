@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/ui/emptystate';
 import { useToast } from '@/components/ui/toast-context';
 import { CollectionCard } from '@/features/collections/collection-card';
 import { CollectionFormDialog } from '@/features/collections/collection-form-dialog';
+import { CollectionShareDialogs } from '@/features/collections/collection-share-dialogs';
 import {
   COLLECTIONS_LIST_QUERY_KEY,
   COLLECTIONS_QUERY_KEY_PREFIX,
@@ -16,12 +17,14 @@ import {
   fetchUserCollections,
   type CollectionResponse,
 } from '@/features/collections/collections-api';
+import { useCollectionSharing } from '@/features/collections/use-collection-sharing';
 import { LINKS_QUERY_KEY_PREFIX } from '@/features/links/links-api';
 import styles from './collections-page.module.css';
 
 export function CollectionsPage(): React.JSX.Element {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const sharing = useCollectionSharing();
 
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [editingCollection, setEditingCollection] = useState<CollectionResponse | null>(null);
@@ -95,6 +98,10 @@ export function CollectionsPage(): React.JSX.Element {
       <header className={styles.pageHeader}>
         <div className={styles.headerCopy}>
           <h2 className={styles.pageTitle}>Minhas Coleções</h2>
+          <p className={styles.pageSubtitle}>
+            Coleções nascem visíveis apenas na sua conta. Compartilhe quando quiser gerar um link
+            somente leitura sem expor suas notas pessoais.
+          </p>
         </div>
 
         <Button
@@ -169,11 +176,21 @@ export function CollectionsPage(): React.JSX.Element {
               <li key={collection.id} className={styles.collectionItem}>
                 <CollectionCard
                   collection={collection}
+                  isDemo={sharing.isDemo}
+                  isShareBusy={
+                    sharing.isMutating && sharing.pendingIntent?.collection.id === collection.id
+                  }
+                  isLinkCopied={sharing.copiedCollectionId === collection.id}
                   onEdit={(target) => {
                     setEditingCollection(target);
                   }}
                   onDelete={(target) => {
                     setDeletingCollection(target);
+                  }}
+                  onShare={sharing.requestShare}
+                  onUnshare={sharing.requestUnshare}
+                  onCopyPublicLink={(target) => {
+                    void sharing.copyPublicLink(target);
                   }}
                 />
               </li>
@@ -216,6 +233,13 @@ export function CollectionsPage(): React.JSX.Element {
         tone="danger"
         isLoading={isDeleting}
         onConfirm={handleConfirmDelete}
+      />
+
+      <CollectionShareDialogs
+        intent={sharing.pendingIntent}
+        isLoading={sharing.isMutating}
+        onClose={sharing.closeIntent}
+        onConfirm={sharing.confirmIntent}
       />
     </div>
   );

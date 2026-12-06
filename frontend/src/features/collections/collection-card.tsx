@@ -14,18 +14,31 @@ import {
   formatCollectionLinkCount,
   type CollectionResponse,
 } from './collections-api';
+import { CollectionShareControls } from './collection-share-controls';
 import styles from './collection-card.module.css';
 
 export interface CollectionCardProps {
   collection: CollectionResponse;
+  isDemo?: boolean;
+  isShareBusy?: boolean;
+  isLinkCopied?: boolean;
   onEdit?: (collection: CollectionResponse) => void;
   onDelete?: (collection: CollectionResponse) => void;
+  onShare?: (collection: CollectionResponse) => void;
+  onUnshare?: (collection: CollectionResponse) => void;
+  onCopyPublicLink?: (collection: CollectionResponse) => void;
 }
 
 export function CollectionCard({
   collection,
+  isDemo = false,
+  isShareBusy = false,
+  isLinkCopied = false,
   onEdit,
   onDelete,
+  onShare,
+  onUnshare,
+  onCopyPublicLink,
 }: CollectionCardProps): React.JSX.Element {
   const detailPath = buildCollectionDetailPath(collection.id);
   const isPublic = collection.visibility === 'public';
@@ -71,6 +84,19 @@ export function CollectionCard({
           <p className={styles.descriptionMuted}>Sem descrição cadastrada.</p>
         )}
       </div>
+
+      {onShare && onUnshare && onCopyPublicLink && (
+        <CollectionShareControls
+          variant="card"
+          collection={collection}
+          isDemo={isDemo}
+          isBusy={isShareBusy}
+          isCopied={isLinkCopied}
+          onShare={onShare}
+          onUnshare={onUnshare}
+          onCopyLink={onCopyPublicLink}
+        />
+      )}
 
       <div className={styles.footer}>
         <Link

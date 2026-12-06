@@ -68,6 +68,8 @@ import { ROUTES } from '@/features/auth/auth-context';
 import { AuthProvider } from '@/features/auth/auth-provider';
 import {
   buildCollectionDetailPath,
+  buildPublicCollectionPath,
+  buildPublicCollectionUrl,
   formatCollectionLinkCount,
   type CollectionResponse,
 } from '@/features/collections/collections-api';
@@ -201,11 +203,15 @@ afterAll(() => {
 });
 
 describe('Utilitários de coleções', () => {
-  it('formata contagem de links com zero-padding editorial e monta rota de detalhe', () => {
+  it('formata contagem de links com zero-padding editorial e monta rotas privada e pública', () => {
     expect(formatCollectionLinkCount(0)).toBe('000 LINKS');
     expect(formatCollectionLinkCount(1)).toBe('001 LINK');
     expect(formatCollectionLinkCount(24)).toBe('024 LINKS');
     expect(buildCollectionDetailPath('abc-123')).toBe('/collections/abc-123');
+    expect(buildPublicCollectionPath('Xk3m9Qp2LwZr7A')).toBe('/c/Xk3m9Qp2LwZr7A');
+    expect(buildPublicCollectionUrl('Xk3m9Qp2LwZr7A', 'https://linkvault.vercel.app/')).toBe(
+      'https://linkvault.vercel.app/c/Xk3m9Qp2LwZr7A',
+    );
   });
 });
 
@@ -695,5 +701,234 @@ describe('Navegação contextual e CollectionDetailPage (/collections/:collectio
       description: COLLECTION_BACKEND.description,
       link_ids: [looseLink.id],
     });
+  });
+});
+
+describe('Compartilhamento público e privado de coleções', () => {
+  it('compartilha, copia URL pública e revoga compartilhamento em /collections com confirmações e CSRF', async () => {
+    let collectionState: CollectionResponse = { ...COLLECTION_BACKEND };
+    let capturedShareCsrf: string | null = null;
+    let capturedUnshareCsrf: string | null = null;
+    const generatedSlug = 'SlugPublico96BitsA';
+
+    server.use(
+      http.get('*/api/collections', () => HttpResponse.json({ items: [collectionState] })),
+      http.post('*/api/collections/:collectionId/share', ({ request }) => {
+        capturedShareCsrf = request.headers.get('X-CSRF-Token');
+        collectionState = {
+          ...collectionState,
+          visibility: 'public',
+          public_slug: generatedSlug,
+          updated_at: '2026-11-23T10:00:00Z',
+        };
+        return HttpResponse.json(collectionState);
+      }),
+      http.delete('*/api/collections/:collectionId/share', ({ request }) => {
+        capturedUnshareCsrf = request.headers.get('X-CSRF-Token');
+        collectionState = {
+          ...collectionState,
+          visibility: 'private',
+          public_slug: null,
+          updated_at: '2026-11-23T10:05:00Z',
+        };
+        return HttpResponse.json(collectionState);
+      }),
+    );
+
+    const user = userEvent.setup();
+    const clipboardSpy = vi.spyOn(navigator.clipboard, 'writeText');
+
+    renderCollectionsApp([ROUTES.COLLECTIONS]);
+
+    expect(await screen.findByText('Privada')).toBeInTheDocument();
+
+    // 1. Compartilhar com confirmação explicativa
+    await user.click(screen.getByRole('button', { name: 'Compartilhar coleção Backend Python' }));
+    const shareDialog = await screen.findByRole('alertdialog', {
+      name: 'Tornar coleção pública?',
+    });
+    expect(
+      within(shareDialog).getByText(/notas pessoais, seu e-mail e as demais coleções privadas/i),
+    ).toBeInTheDocument();
+
+    await user.click(within(shareDialog).getByRole('button', { name: 'Tornar pública' }));
+
+    expect(await screen.findByText('Pública')).toBeInTheDocument();
+    expect(screen.getByText(`/c/${generatedSlug}`)).toBeInTheDocument();
+    expect(await screen.findByText('Coleção compartilhada.')).toBeInTheDocument();
+    expect(capturedShareCsrf).toBe('csrf-collections-test');
+
+    // 2. Copiar link público completo
+    await user.click(screen.getByRole('button', { name: 'Copiar link público de Backend Python' }));
+    expect(clipboardSpy).toHaveBeenCalledWith(`${window.location.origin}/c/${generatedSlug}`);
+    expect(await screen.findByText('Link copiado.')).toBeInTheDocument();
+
+    // 3. Revogar compartilhamento com confirmação de invalidação permanente
+    await user.click(
+      screen.getByRole('button', { name: 'Revogar compartilhamento de Backend Python' }),
+    );
+    const unshareDialog = await screen.findByRole('alertdialog', {
+      name: 'Revogar compartilhamento?',
+    });
+    expect(
+      within(unshareDialog).getByText(/invalidado permanentemente/i),
+    ).toBeInTheDocument();
+
+    await user.click(within(unshareDialog).getByRole('button', { name: 'Tornar privada' }));
+
+    expect(await screen.findByText('Privada')).toBeInTheDocument();
+    expect(screen.queryByText(`/c/${generatedSlug}`)).not.toBeInTheDocument();
+    expect(await screen.findByText('O compartilhamento foi desativado.')).toBeInTheDocument();
+    expect(capturedUnshareCsrf).toBe('csrf-collections-test');
+  });
+
+  it('compartilha, copia URL e revoga diretamente pelo banner de /collections/:collectionId', async () => {
+    let collectionState: CollectionResponse = { ...COLLECTION_BACKEND };
+    const detailSlug = 'SlugDetalhe16Chr';
+
+    server.use(
+      http.get('*/api/collections', () => HttpResponse.json({ items: [collectionState] })),
+      http.get('*/api/collections/:collectionId', () => HttpResponse.json(collectionState)),
+      http.get('*/api/tags', () => HttpResponse.json({ items: SAMPLE_TAGS })),
+      http.get('*/api/links', () =>
+        HttpResponse.json<LinkListResponse>({ items: SAMPLE_LINKS, next_cursor: null }),
+      ),
+      http.post('*/api/collections/:collectionId/share', () => {
+        collectionState = {
+          ...collectionState,
+          visibility: 'public',
+          public_slug: detailSlug,
+          updated_at: '2026-11-23T11:00:00Z',
+        };
+        return HttpResponse.json(collectionState);
+      }),
+      http.delete('*/api/collections/:collectionId/share', () => {
+        collectionState = {
+          ...collectionState,
+          visibility: 'private',
+          public_slug: null,
+          updated_at: '2026-11-23T11:10:00Z',
+        };
+        return HttpResponse.json(collectionState);
+      }),
+    );
+
+    const user = userEvent.setup();
+    const clipboardSpy = vi.spyOn(navigator.clipboard, 'writeText');
+
+    renderCollectionsApp([`/collections/${COLLECTION_BACKEND.id}`]);
+
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Backend Python' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Privada')).toBeInTheDocument();
+    expect(screen.getByText('002 LINKS')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Tornar pública' }));
+    const shareDialog = await screen.findByRole('alertdialog', {
+      name: 'Tornar coleção pública?',
+    });
+    await user.click(within(shareDialog).getByRole('button', { name: 'Tornar pública' }));
+
+    expect(await screen.findByText('Pública')).toBeInTheDocument();
+    expect(screen.getByText(`/c/${detailSlug}`)).toBeInTheDocument();
+    expect(screen.getByText('002 LINKS')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Copiar link' }));
+    expect(clipboardSpy).toHaveBeenCalledWith(`${window.location.origin}/c/${detailSlug}`);
+
+    await user.click(screen.getByRole('button', { name: 'Revogar compartilhamento' }));
+    const unshareDialog = await screen.findByRole('alertdialog', {
+      name: 'Revogar compartilhamento?',
+    });
+    await user.click(within(unshareDialog).getByRole('button', { name: 'Tornar privada' }));
+
+    expect(await screen.findByText('Privada')).toBeInTheDocument();
+    expect(screen.queryByText(`/c/${detailSlug}`)).not.toBeInTheDocument();
+  });
+
+  it('desabilita controles de compartilhamento para contas demo com explicação acessível', async () => {
+    const shareSpy = vi.fn();
+
+    server.use(
+      http.get('*/api/auth/me', () =>
+        HttpResponse.json({
+          user: {
+            id: '01933b2e-9999-7000-8000-000000000099',
+            email: 'demo-test@demo.linkvault.local',
+            name: 'Visitante Demo',
+            is_demo: true,
+            expires_at: '2026-11-24T10:00:00Z',
+            created_at: '2026-11-23T10:00:00Z',
+          },
+          csrf_token: 'csrf-demo-test',
+        }),
+      ),
+      http.get('*/api/collections', () => HttpResponse.json({ items: [COLLECTION_BACKEND] })),
+      http.get('*/api/collections/:collectionId', () => HttpResponse.json(COLLECTION_BACKEND)),
+      http.get('*/api/tags', () => HttpResponse.json({ items: [] })),
+      http.get('*/api/links', () => HttpResponse.json({ items: [], next_cursor: null })),
+      http.post('*/api/collections/:collectionId/share', () => {
+        shareSpy();
+        return HttpResponse.json({ detail: 'Forbidden' }, { status: 403 });
+      }),
+    );
+
+    const user = userEvent.setup();
+    renderCollectionsApp([ROUTES.COLLECTIONS]);
+
+    const cardShareBtn = await screen.findByRole('button', {
+      name: 'Compartilhar coleção Backend Python',
+    });
+    expect(cardShareBtn).toBeDisabled();
+    const cardDescribedBy = cardShareBtn.getAttribute('aria-describedby');
+    expect(cardDescribedBy).toBeTruthy();
+    expect(document.getElementById(cardDescribedBy ?? '')).toHaveTextContent(
+      'Compartilhamento indisponível em contas de demonstração.',
+    );
+
+    await user.click(screen.getByRole('link', { name: 'Abrir coleção Backend Python' }));
+    const bannerShareBtn = await screen.findByRole('button', { name: 'Tornar pública' });
+    expect(bannerShareBtn).toBeDisabled();
+    const bannerDescribedBy = bannerShareBtn.getAttribute('aria-describedby');
+    expect(bannerDescribedBy).toBeTruthy();
+    expect(document.getElementById(bannerDescribedBy ?? '')).toHaveTextContent(
+      'Compartilhamento público indisponível em contas de demonstração.',
+    );
+    expect(shareSpy).not.toHaveBeenCalled();
+  });
+
+  it('exibe toast de erro e preserva visibilidade privada quando POST /share falha', async () => {
+    server.use(
+      http.get('*/api/collections', () => HttpResponse.json({ items: [COLLECTION_BACKEND] })),
+      http.post('*/api/collections/:collectionId/share', () =>
+        HttpResponse.json(
+          {
+            type: 'urn:linkvault:error:internal_server_error',
+            title: 'Erro interno do servidor',
+            status: 500,
+            detail: 'Falha ao persistir slug.',
+          },
+          { status: 500 },
+        ),
+      ),
+    );
+
+    const user = userEvent.setup();
+    renderCollectionsApp([ROUTES.COLLECTIONS]);
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Compartilhar coleção Backend Python' }),
+    );
+    const shareDialog = await screen.findByRole('alertdialog', {
+      name: 'Tornar coleção pública?',
+    });
+    await user.click(within(shareDialog).getByRole('button', { name: 'Tornar pública' }));
+
+    expect(
+      await screen.findByText('Não foi possível compartilhar a coleção.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Privada')).toBeInTheDocument();
+    expect(screen.queryByText('Pública')).not.toBeInTheDocument();
   });
 });

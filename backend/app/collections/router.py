@@ -13,6 +13,8 @@ from app.collections.service import (
     delete_collection,
     get_collection_details,
     list_user_collections,
+    share_collection,
+    unshare_collection,
     update_collection,
 )
 
@@ -89,3 +91,32 @@ def delete_collection_endpoint(
     session: DbSession,
 ) -> None:
     delete_collection(session, collection=collection)
+
+
+@router.post(
+    "/{collection_id}/share",
+    operation_id="share_collection",
+    response_model=CollectionResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Torna a coleção pública e gera (ou preserva) o slug compartilhável",
+)
+def share_collection_endpoint(
+    collection: OwnedCollection,
+    current_user: CurrentUser,
+    session: DbSession,
+) -> CollectionResponse:
+    return share_collection(session, collection=collection, user=current_user)
+
+
+@router.delete(
+    "/{collection_id}/share",
+    operation_id="unshare_collection",
+    response_model=CollectionResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Revoga o compartilhamento público da coleção e descarta o slug",
+)
+def unshare_collection_endpoint(
+    collection: OwnedCollection,
+    session: DbSession,
+) -> CollectionResponse:
+    return unshare_collection(session, collection=collection)

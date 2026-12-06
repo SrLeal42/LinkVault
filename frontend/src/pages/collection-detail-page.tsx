@@ -21,6 +21,8 @@ import { FormField, Input, Select } from '@/components/ui/formfield';
 import { useToast } from '@/components/ui/toast-context';
 import { ROUTES } from '@/features/auth/auth-context';
 import { CollectionFormDialog } from '@/features/collections/collection-form-dialog';
+import { CollectionShareControls } from '@/features/collections/collection-share-controls';
+import { CollectionShareDialogs } from '@/features/collections/collection-share-dialogs';
 import {
   COLLECTIONS_LIST_QUERY_KEY,
   COLLECTIONS_QUERY_KEY_PREFIX,
@@ -33,6 +35,7 @@ import {
   parseCollectionSearchParams,
   type CollectionLinksFilterState,
 } from '@/features/collections/collections-api';
+import { useCollectionSharing } from '@/features/collections/use-collection-sharing';
 import { LinkCard } from '@/features/links/link-card';
 import { LinkFormDialog } from '@/features/links/link-form-dialog';
 import {
@@ -63,6 +66,7 @@ export function CollectionDetailPage({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const sharing = useCollectionSharing();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const filters = useMemo(() => parseCollectionSearchParams(searchParams), [searchParams]);
@@ -477,6 +481,19 @@ export function CollectionDetailPage({
             </Button>
           </div>
         </div>
+
+        <CollectionShareControls
+          variant="banner"
+          collection={collection}
+          isDemo={sharing.isDemo}
+          isBusy={sharing.isMutating && sharing.pendingIntent?.collection.id === collection.id}
+          isCopied={sharing.copiedCollectionId === collection.id}
+          onShare={sharing.requestShare}
+          onUnshare={sharing.requestUnshare}
+          onCopyLink={(target) => {
+            void sharing.copyPublicLink(target);
+          }}
+        />
       </header>
 
       <section className={styles.toolbar} aria-label="Pesquisa, filtro e ordenação da coleção">
@@ -744,6 +761,13 @@ export function CollectionDetailPage({
         tone="danger"
         isLoading={isDeletingLink}
         onConfirm={handleConfirmDeleteLink}
+      />
+
+      <CollectionShareDialogs
+        intent={sharing.pendingIntent}
+        isLoading={sharing.isMutating}
+        onClose={sharing.closeIntent}
+        onConfirm={sharing.confirmIntent}
       />
     </div>
   );

@@ -51,6 +51,7 @@ COMMON_PASSWORDS: frozenset[str] = frozenset(
 
 CSRF_HEADER_NAME: str = "X-CSRF-Token"
 SAFE_METHODS: frozenset[str] = frozenset({"GET", "HEAD", "OPTIONS", "TRACE"})
+PUBLIC_SLUG_NBYTES: int = 12
 
 
 @lru_cache(maxsize=8)
@@ -180,6 +181,10 @@ def hash_session_token(raw_token: str) -> str:
 
 def generate_csrf_token() -> str:
     return secrets.token_urlsafe(32)
+
+
+def generate_public_slug() -> str:
+    return secrets.token_urlsafe(PUBLIC_SLUG_NBYTES)
 
 
 def get_session_cookie_name(settings: Settings | None = None) -> str:

@@ -34,6 +34,20 @@ export function buildCollectionDetailPath(collectionId: string): string {
   return `/collections/${encodeURIComponent(collectionId)}`;
 }
 
+export function buildPublicCollectionPath(publicSlug: string): string {
+  return `/c/${encodeURIComponent(publicSlug.trim())}`;
+}
+
+export function buildPublicCollectionUrl(publicSlug: string, origin?: string): string {
+  const path = buildPublicCollectionPath(publicSlug);
+  const rawOrigin = origin ?? (typeof window !== 'undefined' ? window.location.origin : '');
+  const cleanedOrigin = rawOrigin.trim().replace(/\/+$/, '');
+  if (cleanedOrigin.length === 0 || cleanedOrigin === 'null') {
+    return path;
+  }
+  return `${cleanedOrigin}${path}`;
+}
+
 export function formatCollectionLinkCount(count: number): string {
   const safeCount = Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
   const padded = String(safeCount).padStart(3, '0');
@@ -158,4 +172,38 @@ export async function deleteCollection(collectionId: string): Promise<void> {
   if (!result.response.ok) {
     throw new LinksRequestError(parseApiError(result.error, result.response));
   }
+}
+
+export async function shareCollection(collectionId: string): Promise<CollectionResponse> {
+  let result: { data?: CollectionResponse; error?: unknown; response: Response };
+  try {
+    result = await apiClient.POST('/api/collections/{collection_id}/share', {
+      params: { path: { collection_id: collectionId } },
+    });
+  } catch (caught) {
+    throw new LinksRequestError(parseApiError(caught));
+  }
+
+  if (!result.response.ok || !result.data) {
+    throw new LinksRequestError(parseApiError(result.error, result.response));
+  }
+
+  return result.data;
+}
+
+export async function unshareCollection(collectionId: string): Promise<CollectionResponse> {
+  let result: { data?: CollectionResponse; error?: unknown; response: Response };
+  try {
+    result = await apiClient.DELETE('/api/collections/{collection_id}/share', {
+      params: { path: { collection_id: collectionId } },
+    });
+  } catch (caught) {
+    throw new LinksRequestError(parseApiError(caught));
+  }
+
+  if (!result.response.ok || !result.data) {
+    throw new LinksRequestError(parseApiError(result.error, result.response));
+  }
+
+  return result.data;
 }
