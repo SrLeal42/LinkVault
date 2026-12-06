@@ -52,7 +52,7 @@ Para consultar a especificação técnica e de produto completa da aplicação, 
 
 - [x] Implementar visibilidade pública e privada.
 - [x] Gerar slugs imprevisíveis, com invalidação ao revogar.
-- [ ] Implementar endpoints públicos somente para leitura.
+- [x] Implementar endpoints públicos somente para leitura.
 - [ ] Implementar a página pública da coleção, com pesquisa e filtros.
 - [ ] Criar a coleção pública de exemplo no seed de produção.
 - [ ] Testar o isolamento de informações privadas.

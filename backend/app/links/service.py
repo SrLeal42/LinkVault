@@ -135,7 +135,7 @@ def _escape_like(term: str) -> str:
     return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
-def _build_search_predicate(q: str) -> ColumnElement[bool]:
+def build_link_search_predicate(q: str) -> ColumnElement[bool]:
     pattern = f"%{_escape_like(q)}%"
     ilike_cond = or_(
         Link.title.ilike(pattern, escape="\\"),
@@ -152,7 +152,7 @@ def _build_search_predicate(q: str) -> ColumnElement[bool]:
     return or_(ilike_cond, trgm_cond)
 
 
-def _apply_sort_and_cursor(
+def apply_link_sort_and_cursor(
     stmt: Select[Link],
     *,
     sort: LinkSortOption,
@@ -278,9 +278,9 @@ def list_user_links(
         )
 
     if query.q is not None:
-        stmt = stmt.where(_build_search_predicate(query.q))
+        stmt = stmt.where(build_link_search_predicate(query.q))
 
-    stmt = _apply_sort_and_cursor(stmt, sort=query.sort, decoded_cursor=decoded_cursor)
+    stmt = apply_link_sort_and_cursor(stmt, sort=query.sort, decoded_cursor=decoded_cursor)
     stmt = stmt.limit(query.limit + 1)
 
     rows = list(db.scalars(stmt).all())
