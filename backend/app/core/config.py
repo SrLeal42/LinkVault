@@ -1,8 +1,11 @@
+import re
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PUBLIC_SHOWCASE_SLUG_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 
 class Settings(BaseSettings):
@@ -54,6 +57,23 @@ class Settings(BaseSettings):
     demo_mode: bool = True
     demo_ttl_hours: int = 24
 
+    # Seed da coleção pública de exemplo (produção / demonstração)
+    seed_public_showcase: bool = True
+    public_showcase_slug: str = "arquitetura-web"
+    public_showcase_owner_email: str = "curadoria@linkvault.local"
+    public_showcase_owner_name: str = "LinkVault"
+
+    @field_validator("public_showcase_slug")
+    @classmethod
+    def _validate_public_showcase_slug(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not PUBLIC_SHOWCASE_SLUG_PATTERN.fullmatch(cleaned):
+            raise ValueError(
+                "PUBLIC_SHOWCASE_SLUG deve conter entre 1 e 64 caracteres URL-safe "
+                "(letras, números, hífen ou underscore)."
+            )
+        return cleaned
+
     @property
     def is_production(self) -> bool:
         return self.environment == "production"
@@ -61,6 +81,10 @@ class Settings(BaseSettings):
     @property
     def show_docs(self) -> bool:
         return self.enable_docs and not self.is_production
+
+    @property
+    def should_seed_public_showcase_on_startup(self) -> bool:
+        return self.seed_public_showcase and self.environment != "test"
 
 
 @lru_cache

@@ -13,6 +13,7 @@ from app.core.db import SessionLocal
 from app.core.errors import ProblemDetail, register_exception_handlers
 from app.core.logging import RequestContextMiddleware, configure_logging
 from app.core.security import CSRFMiddleware
+from app.demo.showcase import ensure_public_showcase_seed
 from app.health.router import router as health_router
 from app.links.router import router as links_router
 from app.public.router import router as public_router
@@ -34,6 +35,25 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
                 )
     except Exception:
         logger.warning("startup.demo_cleanup.failed", exc_info=True)
+
+    settings = get_settings()
+    if settings.should_seed_public_showcase_on_startup:
+        try:
+            with SessionLocal() as session:
+                seed_result = ensure_public_showcase_seed(session, settings=settings)
+                session.commit()
+                logger.info(
+                    "startup.showcase_seed.completed",
+                    extra={
+                        "event_data": {
+                            "status": seed_result.status,
+                            "public_slug": seed_result.public_slug,
+                            "public_links_count": seed_result.public_links_count,
+                        }
+                    },
+                )
+        except Exception:
+            logger.warning("startup.showcase_seed.failed", exc_info=True)
     yield
 
 

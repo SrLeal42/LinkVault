@@ -54,7 +54,7 @@ Para consultar a especificação técnica e de produto completa da aplicação, 
 - [x] Gerar slugs imprevisíveis, com invalidação ao revogar.
 - [x] Implementar endpoints públicos somente para leitura.
 - [x] Implementar a página pública da coleção, com pesquisa e filtros.
-- [ ] Criar a coleção pública de exemplo no seed de produção.
+- [x] Criar a coleção pública de exemplo no seed de produção.
 - [ ] Testar o isolamento de informações privadas.
 
 ### 1.5. Fase 5 — Qualidade e entrega
