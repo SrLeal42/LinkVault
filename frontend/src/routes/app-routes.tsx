@@ -32,6 +32,11 @@ const CollectionDetailPage = lazy(() =>
 const TagsPage = lazy(() =>
   import('@/pages/tags-page').then((module) => ({ default: module.TagsPage })),
 );
+const PublicCollectionPage = lazy(() =>
+  import('@/pages/public-collection-page').then((module) => ({
+    default: module.PublicCollectionPage,
+  })),
+);
 
 export interface AppRoutesProps {
   enableGuardRedirects?: boolean;
@@ -60,28 +65,6 @@ function RouteLoadingFallback(): React.JSX.Element {
       <span>Carregando...</span>
     </div>
   );
-}
-
-function RoutePlaceholder({
-  eyebrow,
-  title,
-  description,
-  standalone = false,
-}: {
-  eyebrow: string;
-  title: string;
-  description: string;
-  standalone?: boolean;
-}): React.JSX.Element {
-  const content = <EmptyState eyebrow={eyebrow} title={title} description={description} />;
-  if (standalone) {
-    return (
-      <main style={{ padding: 'var(--space-8)', maxWidth: '42rem', margin: '0 auto' }}>
-        {content}
-      </main>
-    );
-  }
-  return <div style={{ maxWidth: '42rem' }}>{content}</div>;
 }
 
 function NotFoundPage(): React.JSX.Element {
@@ -136,17 +119,7 @@ export function AppRoutes({ enableGuardRedirects = true }: AppRoutesProps): Reac
       
       </Route>
 
-      <Route
-        path={ROUTES.PUBLIC_COLLECTION}
-        element={
-          <RoutePlaceholder
-            eyebrow="COLEÇÃO PÚBLICA"
-            title="Coleção Compartilhada"
-            description="Visualização pública somente leitura reservada para a Fase 4."
-            standalone
-          />
-        }
-      />
+      <Route path={ROUTES.PUBLIC_COLLECTION} element={<PublicCollectionPage />} />
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

@@ -74,6 +74,10 @@ import {
   type CollectionResponse,
 } from '@/features/collections/collections-api';
 import type { LinkListResponse, LinkResponse, TagResponse } from '@/features/links/links-api';
+import {
+  buildPublicCollectionLinksQueryKey,
+  buildPublicCollectionQueryKey,
+} from '@/features/public/public-collection-api';
 import { CollectionDetailPage } from '@/pages/collection-detail-page';
 import { CollectionsPage } from '@/pages/collections-page';
 import { LibraryPage } from '@/pages/library-page';
@@ -160,32 +164,40 @@ function LocationEcho() {
   return <p data-testid="location-full">{`${location.pathname}${location.search}`}</p>;
 }
 
-function renderCollectionsApp(initialEntries: MemoryRouterProps['initialEntries']) {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: { retry: false },
-    },
-  });
+function renderCollectionsApp(
+  initialEntries: MemoryRouterProps['initialEntries'],
+  existingQueryClient?: QueryClient,
+) {
+  const queryClient =
+    existingQueryClient ??
+    new QueryClient({
+      defaultOptions: {
+        queries: { retry: false },
+      },
+    });
 
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <ToastProvider defaultDurationMs={60_000}>
-        <MemoryRouter initialEntries={initialEntries}>
-          <AuthProvider>
-            <Routes>
-              <Route path={ROUTES.LIBRARY} element={<LibraryPage searchDebounceMs={30} />} />
-              <Route path={ROUTES.COLLECTIONS} element={<CollectionsPage />} />
-              <Route
-                path={ROUTES.COLLECTION_DETAIL}
-                element={<CollectionDetailPage searchDebounceMs={30} />}
-              />
-            </Routes>
-            <LocationEcho />
-          </AuthProvider>
-        </MemoryRouter>
-      </ToastProvider>
-    </QueryClientProvider>,
-  );
+  return {
+    ...render(
+      <QueryClientProvider client={queryClient}>
+        <ToastProvider defaultDurationMs={60_000}>
+          <MemoryRouter initialEntries={initialEntries}>
+            <AuthProvider>
+              <Routes>
+                <Route path={ROUTES.LIBRARY} element={<LibraryPage searchDebounceMs={30} />} />
+                <Route path={ROUTES.COLLECTIONS} element={<CollectionsPage />} />
+                <Route
+                  path={ROUTES.COLLECTION_DETAIL}
+                  element={<CollectionDetailPage searchDebounceMs={30} />}
+                />
+              </Routes>
+              <LocationEcho />
+            </AuthProvider>
+          </MemoryRouter>
+        </ToastProvider>
+      </QueryClientProvider>,
+    ),
+    queryClient,
+  };
 }
 
 beforeEach(() => {
@@ -930,5 +942,66 @@ describe('Compartilhamento público e privado de coleções', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Privada')).toBeInTheDocument();
     expect(screen.queryByText('Pública')).not.toBeInTheDocument();
+  });
+
+  it('remove o cache público do slug antigo no TanStack Query ao revogar o compartilhamento', async () => {
+    const activeSlug = COLLECTION_SECURITY.public_slug ?? 'Xk3m9Qp2LwZr7A';
+    let collectionState: CollectionResponse = { ...COLLECTION_SECURITY, public_slug: activeSlug };
+
+    server.use(
+      http.get('*/api/collections', () => HttpResponse.json({ items: [collectionState] })),
+      http.delete('*/api/collections/:collectionId/share', () => {
+        collectionState = {
+          ...collectionState,
+          visibility: 'private',
+          public_slug: null,
+          updated_at: '2026-11-23T12:00:00Z',
+        };
+        return HttpResponse.json(collectionState);
+      }),
+    );
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const detailKey = buildPublicCollectionQueryKey(activeSlug);
+    const linksKey = buildPublicCollectionLinksQueryKey(activeSlug, {
+      q: '',
+      tag: '',
+      sort: 'created_desc',
+    });
+
+    queryClient.setQueryData(detailKey, {
+      name: COLLECTION_SECURITY.name,
+      description: COLLECTION_SECURITY.description,
+      public_slug: activeSlug,
+      owner_name: 'Leitor Editorial',
+      link_count: 1,
+      tags: [],
+      created_at: COLLECTION_SECURITY.created_at,
+      updated_at: COLLECTION_SECURITY.updated_at,
+    });
+    queryClient.setQueryData(linksKey, { pages: [{ items: [], next_cursor: null }], pageParams: [null] });
+
+    expect(queryClient.getQueryData(detailKey)).toBeDefined();
+    expect(queryClient.getQueryData(linksKey)).toBeDefined();
+
+    const user = userEvent.setup();
+    renderCollectionsApp([ROUTES.COLLECTIONS], queryClient);
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: `Revogar compartilhamento de ${COLLECTION_SECURITY.name}`,
+      }),
+    );
+    const unshareDialog = await screen.findByRole('alertdialog', {
+      name: 'Revogar compartilhamento?',
+    });
+    await user.click(within(unshareDialog).getByRole('button', { name: 'Tornar privada' }));
+
+    await waitFor(() => {
+      expect(queryClient.getQueryData(detailKey)).toBeUndefined();
+      expect(queryClient.getQueryData(linksKey)).toBeUndefined();
+    });
   });
 });

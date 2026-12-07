@@ -564,6 +564,37 @@ describe('ProtectedRoute, GuestRoute e AppRoutes', () => {
   });
 
   it('AppRoutes renderiza LandingPage em /, coleção pública em /c/:slug e 404 editorial', async () => {
+    server.use(
+      http.get('*/api/public/collections/:slug', ({ params }) =>
+        HttpResponse.json({
+          name: 'Arquitetura Web Moderna',
+          description: 'Curadoria compartilhada para leitura pública.',
+          public_slug: String(params.slug),
+          owner_name: 'Leitor Editorial',
+          link_count: 1,
+          tags: [{ name: 'web', link_count: 1 }],
+          created_at: '2026-11-10T10:00:00Z',
+          updated_at: '2026-11-14T12:00:00Z',
+        }),
+      ),
+      http.get('*/api/public/collections/:slug/links', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: '01933b2e-cccc-7000-8000-000000000001',
+              url: 'https://developer.mozilla.org',
+              title: 'MDN Web Docs',
+              description: 'Documentação de padrões web.',
+              tags: ['web'],
+              created_at: '2026-11-10T10:00:00Z',
+              updated_at: '2026-11-10T10:00:00Z',
+            },
+          ],
+          next_cursor: null,
+        }),
+      ),
+    );
+
     renderWithAuth(<AppRoutes />, { initialEntries: ['/'] });
     expect(screen.getByRole('heading', { level: 1, name: 'LinkVault' })).toBeInTheDocument();
     await waitFor(() => {
@@ -571,7 +602,9 @@ describe('ProtectedRoute, GuestRoute e AppRoutes', () => {
     });
 
     renderWithAuth(<AppRoutes />, { initialEntries: ['/c/Xk3m9Qp2LwZr7A'] });
-    expect(screen.getByRole('heading', { level: 2, name: 'Coleção Compartilhada' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Arquitetura Web Moderna' }),
+    ).toBeInTheDocument();
 
     renderWithAuth(<AppRoutes />, { initialEntries: ['/nao-existe'] });
     await waitFor(() => {

@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { parseApiError } from '@/api/errors';
 import { useToast } from '@/components/ui/toast-context';
 import { useAuth } from '@/features/auth/auth-context';
+import { buildPublicCollectionQueryKey } from '@/features/public/public-collection-api';
 import {
   COLLECTIONS_LIST_QUERY_KEY,
   COLLECTIONS_QUERY_KEY_PREFIX,
@@ -108,7 +109,11 @@ export function useCollectionSharing(): UseCollectionSharingResult {
           variant: 'success',
         });
       } else {
+        const previousSlug = pendingIntent.collection.public_slug;
         const updated = await unshareCollection(pendingIntent.collection.id);
+        if (previousSlug) {
+          queryClient.removeQueries({ queryKey: buildPublicCollectionQueryKey(previousSlug) });
+        }
         syncCollectionInCache(updated);
         setCopiedCollectionId((current) => (current === updated.id ? null : current));
         setPendingIntent(null);
@@ -130,7 +135,7 @@ export function useCollectionSharing(): UseCollectionSharingResult {
     } finally {
       setIsMutating(false);
     }
-  }, [isMutating, pendingIntent, syncCollectionInCache, toast]);
+  }, [isMutating, pendingIntent, queryClient, syncCollectionInCache, toast]);
 
   const copyPublicLink = useCallback(
     async (collection: CollectionResponse): Promise<void> => {
