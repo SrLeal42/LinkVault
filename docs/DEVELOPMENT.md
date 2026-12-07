@@ -55,7 +55,7 @@ Para consultar a especificação técnica e de produto completa da aplicação, 
 - [x] Implementar endpoints públicos somente para leitura.
 - [x] Implementar a página pública da coleção, com pesquisa e filtros.
 - [x] Criar a coleção pública de exemplo no seed de produção.
-- [ ] Testar o isolamento de informações privadas.
+- [x] Testar o isolamento de informações privadas.
 
 ### 1.5. Fase 5 — Qualidade e entrega
 

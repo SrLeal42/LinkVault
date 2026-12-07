@@ -761,4 +761,98 @@ describe('PublicCollectionPage (/c/:slug)', () => {
     expect(await screen.findByText('PostgreSQL 17 Manual')).toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Pesquisar links na coleção' })).toHaveValue('');
   });
+
+  it('ignora campos privados extras se presentes em payload inesperado sem vazar no DOM ou título', async () => {
+    const leakedEmail = 'dono.secreto.vaza@linkvault.io';
+    const leakedNote = 'nota_secreta_payload_degradado';
+    const leakedUserId = '01933b2e-9999-7000-8000-ffffffffffff';
+    const leakedHash = '$argon2id$v=19$m=19456,t=2,p=1$segredo';
+
+    server.use(
+      http.get('*/api/public/collections/:slug', () =>
+        HttpResponse.json({
+          ...PUBLIC_COLLECTION,
+          email: leakedEmail,
+          user_id: leakedUserId,
+          password_hash: leakedHash,
+        }),
+      ),
+      http.get('*/api/public/collections/:slug/links', () =>
+        HttpResponse.json({
+          items: [
+            {
+              ...PUBLIC_LINK_REACT,
+              notes: leakedNote,
+              user_id: leakedUserId,
+              collection_id: '01933b2e-8888-7000-8000-eeeeeeeeeeee',
+            },
+          ],
+          next_cursor: null,
+        }),
+      ),
+    );
+
+    renderPublicPage();
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: PUBLIC_COLLECTION.name }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText(PUBLIC_LINK_REACT.title)).toBeInTheDocument();
+
+    const fullHtml = document.documentElement.innerHTML;
+    expect(fullHtml).not.toContain(leakedEmail);
+    expect(fullHtml).not.toContain(leakedNote);
+    expect(fullHtml).not.toContain(leakedUserId);
+    expect(fullHtml).not.toContain(leakedHash);
+    expect(document.title).not.toContain(leakedEmail);
+  });
+
+  it('não preserva nem vaza dados da coleção pública anterior ao navegar para slug privado/revogado (404)', async () => {
+    const revokedSlug = 'slug-revogado-404';
+
+    server.use(
+      http.get('*/api/public/collections/:slug', ({ params }) => {
+        if (params.slug === revokedSlug) {
+          return HttpResponse.json(
+            {
+              type: 'urn:linkvault:error:not_found',
+              title: 'Recurso não encontrado',
+              status: 404,
+              detail: 'Coleção pública não encontrada.',
+            },
+            { status: 404 },
+          );
+        }
+        return HttpResponse.json(PUBLIC_COLLECTION);
+      }),
+      http.get('*/api/public/collections/:slug/links', () =>
+        HttpResponse.json<PublicLinkListResponse>({
+          items: PUBLIC_LINKS,
+          next_cursor: null,
+        }),
+      ),
+    );
+
+    const user = userEvent.setup();
+    renderPublicPage({
+      initialEntries: [`/c/${SLUG_MAIN}`],
+      pageProps: { searchDebounceMs: 30, maxRetries: 0 },
+      extraToolbarNode: <Link to={`/c/${revokedSlug}`}>Ir para slug revogado</Link>,
+    });
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: PUBLIC_COLLECTION.name }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('CURADORIA DE Helena Costa')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: 'Ir para slug revogado' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Esta coleção não está disponível.' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(PUBLIC_COLLECTION.name)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Helena Costa/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(PUBLIC_LINK_REACT.title)).not.toBeInTheDocument();
+    expect(document.title).toBe('Coleção indisponível · LinkVault');
+  });
 });
