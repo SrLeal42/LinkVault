@@ -4,7 +4,7 @@
   justify-content: center;
   gap: var(--space-2);
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-none);
   font-family: var(--font-sans);
   font-weight: 600;
   line-height: 1.25;
@@ -15,7 +15,9 @@
   transition:
     background-color var(--transition-fast),
     border-color var(--transition-fast),
-    color var(--transition-fast);
+    color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .buttonSm {
@@ -25,13 +27,13 @@
 }
 
 .buttonMd {
-  min-height: 2.375rem;
+  min-height: 2.5rem;
   padding: var(--space-2) var(--space-4);
   font-size: var(--text-sm);
 }
 
 .buttonLg {
-  min-height: 2.75rem;
+  min-height: 2.875rem;
   padding: var(--space-3) var(--space-5);
   font-size: var(--text-base);
 }
@@ -40,37 +42,47 @@
   width: 100%;
 }
 
+/* CTA principal: preto tinta -> marca-texto com shadow-stamp no hover */
 .buttonPrimary {
-  background-color: var(--color-accent-strong);
-  border-color: var(--color-accent-strong);
+  background-color: var(--color-ink);
+  border-color: var(--color-rule);
   color: var(--color-on-accent);
+  font-weight: 700;
 }
 
 .buttonPrimary:hover:not(:disabled) {
-  background-color: var(--color-accent);
-  border-color: var(--color-accent);
+  background-color: var(--color-highlight);
+  border-color: var(--color-rule);
+  color: var(--color-on-highlight);
+  box-shadow: var(--shadow-stamp);
+  transform: translate(-1px, -1px);
 }
 
 .buttonPrimary:active:not(:disabled) {
-  background-color: var(--color-ink);
-  border-color: var(--color-ink);
+  background-color: var(--color-highlight-strong);
+  border-color: var(--color-rule);
+  color: var(--color-on-highlight);
+  box-shadow: none;
+  transform: translate(0, 0);
 }
 
+/* Ação secundária cotidiana: contida, borda nítida e sem fadiga visual */
 .buttonSecondary {
   background-color: var(--color-surface);
-  border-color: var(--color-divider);
+  border-color: var(--color-rule);
   color: var(--color-ink);
 }
 
 .buttonSecondary:hover:not(:disabled) {
-  background-color: var(--color-archive);
-  border-color: var(--color-muted-text);
+  background-color: var(--color-paper-elevated);
+  border-color: var(--color-rule);
 }
 
 .buttonSecondary:active:not(:disabled) {
-  background-color: var(--color-divider);
+  background-color: var(--color-archive);
 }
 
+/* Ação discreta para utilitários e barras densas */
 .buttonGhost {
   background-color: transparent;
   border-color: transparent;
@@ -86,26 +98,34 @@
   background-color: var(--color-divider);
 }
 
+/* CTA destrutivo */
 .buttonDanger {
   background-color: var(--color-danger);
-  border-color: var(--color-danger);
+  border-color: var(--color-rule);
   color: var(--color-on-accent);
+  font-weight: 700;
 }
 
 .buttonDanger:hover:not(:disabled) {
   background-color: var(--color-danger-strong);
-  border-color: var(--color-danger-strong);
+  border-color: var(--color-rule);
+  box-shadow: var(--shadow-stamp);
+  transform: translate(-1px, -1px);
 }
 
 .buttonDanger:active:not(:disabled) {
   background-color: var(--color-ink);
-  border-color: var(--color-ink);
+  border-color: var(--color-rule);
+  box-shadow: none;
+  transform: translate(0, 0);
 }
 
 .button:disabled {
   background-color: var(--color-archive);
   border-color: var(--color-divider);
   color: var(--color-muted-text);
+  box-shadow: none;
+  transform: none;
   cursor: not-allowed;
 }
 

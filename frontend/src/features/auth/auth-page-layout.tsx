@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import type * as React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { AlertCircleIcon } from '@/components/icons/icons';
+import { AlertCircleIcon, ArrowRightIcon } from '@/components/icons/icons';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast-context';
 import {
@@ -89,8 +89,13 @@ export function AuthPageLayout({
       <header className={styles.topbar}>
         <div className={styles.topbarInner}>
           <Link to={ROUTES.HOME} className={styles.brandLink}>
-            <span className={styles.brandTitle}>LinkVault</span>
-            <span className={styles.brandTag}>Arquivo Digital</span>
+            <span className={styles.brandStamp} aria-hidden="true">
+              LV
+            </span>
+            <span className={styles.brandTextGroup}>
+              <span className={styles.brandTitle}>LinkVault</span>
+              <span className={styles.brandTag}>ARQUIVO DIGITAL // CREDENCIAIS</span>
+            </span>
           </Link>
 
           <nav aria-label="Navegação auxiliar">
@@ -102,63 +107,74 @@ export function AuthPageLayout({
       </header>
 
       <main className={styles.main}>
-        <section className={styles.card} aria-labelledby={headingId}>
-          <header className={styles.header}>
-            <p className={styles.eyebrow}>{eyebrow}</p>
-            <h1 id={headingId} className={styles.title}>
-              {title}
-            </h1>
-            <p className={styles.subtitle}>{subtitle}</p>
-          </header>
-
-          {bannerError && (
-            <div className={styles.errorBanner} role="alert">
-              <AlertCircleIcon size={16} className={styles.errorBannerIcon} />
-              <span>{bannerError}</span>
-            </div>
-          )}
-
-          <div className={styles.body}>{children}</div>
-
-          <footer className={styles.footer}>
-            <p className={styles.alternateRow}>
-              {alternatePrompt}{' '}
-              <Link to={alternateTo} state={forwardedState} className={styles.alternateLink}>
-                {alternateLabel}
-              </Link>
-            </p>
-
-            <div className={styles.demoSection}>
-              <div className={styles.demoHeader}>
-                <span className={styles.demoLabel}>Acesso rápido sem cadastro</span>
-                <span className={styles.demoTag}>DEMO · 24H</span>
+        <section className={styles.authSpread} aria-labelledby={headingId}>
+          <div className={styles.contextColumn}>
+            <div className={styles.contextCopy}>
+              <div className={styles.kickerRow}>
+                <span className={styles.eyebrowBadge}>{eyebrow}</span>
+                <span className={styles.kickerMeta}>SESSÃO SERVER-SIDE</span>
               </div>
-              <p className={styles.demoHint}>
-                Inicie uma conta temporária isolada com links, tags e coleções de exemplo.
-              </p>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                fullWidth
-                isLoading={isStartingDemo}
-                loadingText="Preparando conta demo..."
-                disabled={isAuthLoading}
-                onClick={() => {
-                  void handleStartDemo();
-                }}
-              >
-                Entrar como demo
-              </Button>
 
-              {demoErrorMessage && (
-                <div className={styles.errorBanner} role="alert">
-                  <AlertCircleIcon size={16} className={styles.errorBannerIcon} />
-                  <span>{demoErrorMessage}</span>
-                </div>
-              )}
+              <h1 id={headingId} className={styles.title}>
+                {title}
+              </h1>
+              <p className={styles.subtitle}>{subtitle}</p>
             </div>
-          </footer>
+
+            <div className={styles.halftonePlinth} aria-hidden="true" />
+          </div>
+
+          <div className={styles.formSheet}>
+            {bannerError && (
+              <div className={styles.errorBanner} role="alert">
+                <AlertCircleIcon size={16} className={styles.errorBannerIcon} />
+                <span>{bannerError}</span>
+              </div>
+            )}
+
+            <div className={styles.body}>{children}</div>
+
+            <footer className={styles.footer}>
+              <p className={styles.alternateRow}>
+                {alternatePrompt}{' '}
+                <Link to={alternateTo} state={forwardedState} className={styles.alternateLink}>
+                  {alternateLabel}
+                </Link>
+              </p>
+
+              <div className={styles.demoSection}>
+                <div className={styles.demoHeader}>
+                  <span className={styles.demoLabel}>Acesso rápido sem cadastro</span>
+                  <span className={styles.demoTag}>DEMO · 24H</span>
+                </div>
+                <p className={styles.demoHint}>
+                  Inicie uma conta temporária isolada com links, tags e coleções de exemplo.
+                </p>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="md"
+                  fullWidth
+                  isLoading={isStartingDemo}
+                  loadingText="Preparando conta demo..."
+                  disabled={isAuthLoading}
+                  rightIcon={<ArrowRightIcon size={15} />}
+                  onClick={() => {
+                    void handleStartDemo();
+                  }}
+                >
+                  Entrar como demo
+                </Button>
+
+                {demoErrorMessage && (
+                  <div className={styles.errorBanner} role="alert">
+                    <AlertCircleIcon size={16} className={styles.errorBannerIcon} />
+                    <span>{demoErrorMessage}</span>
+                  </div>
+                )}
+              </div>
+            </footer>
+          </div>
         </section>
       </main>
     </div>

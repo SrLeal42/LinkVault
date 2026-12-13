@@ -72,7 +72,7 @@ export function RegisterPage(): React.JSX.Element {
     >
       <form
         noValidate
-        style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}
+        style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}
         onSubmit={(event) => {
           void handleSubmit(onSubmit)(event);
         }}
@@ -120,6 +120,7 @@ export function RegisterPage(): React.JSX.Element {
         <Button
           type="submit"
           variant="primary"
+          size="lg"
           fullWidth
           isLoading={isSubmitting}
           loadingText="Criando conta..."
