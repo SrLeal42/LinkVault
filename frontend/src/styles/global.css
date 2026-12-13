@@ -2,13 +2,33 @@
 @import './reset.css';
 
 body {
+  position: relative;
   font-family: var(--font-sans);
   font-size: var(--text-base);
   background-color: var(--color-paper);
   color: var(--color-ink);
   accent-color: var(--color-accent-strong);
-  line-height: 1.5;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Granulação sutil de papel impresso no canvas global */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='lv-paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23lv-paper)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+}
+
+::selection {
+  background-color: var(--color-highlight);
+  color: var(--color-on-highlight);
 }
 
 button,
@@ -31,6 +51,12 @@ select {
 @keyframes lv-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (prefers-contrast: more), print {
+  body::before {
+    display: none;
   }
 }
 

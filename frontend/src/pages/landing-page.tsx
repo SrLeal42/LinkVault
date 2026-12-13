@@ -28,30 +28,51 @@ export interface LandingPageProps {
 }
 
 interface SampleLinkItem {
+  code: string;
+  url: string;
   title: string;
   domain: string;
+  collection: string;
   description: string;
   tags: readonly string[];
 }
 
 const SAMPLE_CURATION: readonly SampleLinkItem[] = [
   {
-    title: 'Documentação FastAPI',
+    code: 'REF.01',
+    url: 'https://fastapi.tiangolo.com/tutorial/dependencies/',
+    title: 'FastAPI — Injeção de Dependências e Segurança',
     domain: 'fastapi.tiangolo.com',
-    description: 'Referência oficial para APIs assíncronas com validação OpenAPI em Python.',
-    tags: ['backend', 'python', 'fastapi'],
+    collection: 'Backend & APIs',
+    description: 'Guia oficial sobre dependências reutilizáveis para autenticação e escopo.',
+    tags: ['python', 'fastapi', 'seguranca'],
   },
   {
-    title: 'MDN Web Docs — HTTP & Fetch',
-    domain: 'developer.mozilla.org',
-    description: 'Especificação prática de cabeçalhos, cache, cookies HttpOnly e Fetch API.',
-    tags: ['frontend', 'web'],
+    code: 'REF.02',
+    url: 'https://www.postgresql.org/docs/current/pgtrgm.html',
+    title: 'PostgreSQL — Extensão pg_trgm e Índices GIN',
+    domain: 'postgresql.org',
+    collection: 'Banco de Dados & Infra',
+    description: 'Documentação oficial de busca textual tolerante a erros por trigramas.',
+    tags: ['postgresql', 'python'],
   },
   {
-    title: 'OWASP Cheat Sheet Series',
+    code: 'REF.03',
+    url: 'https://react.dev/learn/synchronizing-with-effects',
+    title: 'React Docs — Arquitetura de Componentes e Estado',
+    domain: 'react.dev',
+    collection: 'Frontend & UI',
+    description: 'Boas práticas oficiais para separar estado de interface e cache de dados.',
+    tags: ['react', 'typescript'],
+  },
+  {
+    code: 'REF.04',
+    url: 'https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html',
+    title: 'OWASP — Password Storage & Sessões Server-Side',
     domain: 'cheatsheetseries.owasp.org',
-    description: 'Boas práticas de proteção contra CSRF, SSRF e gerenciamento de sessão.',
-    tags: ['seguranca', 'arquitetura'],
+    collection: 'Backend & APIs',
+    description: 'Recomendações de custo Argon2id e proteção em camadas contra CSRF.',
+    tags: ['seguranca', 'fastapi'],
   },
 ];
 
@@ -118,8 +139,13 @@ export function LandingPage({ warmupOptions }: LandingPageProps = {}): React.JSX
       <header className={styles.topbar}>
         <div className={styles.topbarInner}>
           <div className={styles.brandMark}>
-            <h1 className={styles.brandTitle}>LinkVault</h1>
-            <span className={styles.brandTag}>Arquivo Digital</span>
+            <span className={styles.brandStamp} aria-hidden="true">
+              LV
+            </span>
+            <div className={styles.brandTextGroup}>
+              <h1 className={styles.brandTitle}>LinkVault</h1>
+              <span className={styles.brandTag}>ARQUIVO DIGITAL // CATÁLOGO PESSOAL</span>
+            </div>
           </div>
 
           <nav className={styles.topbarNav} aria-label="Navegação principal">
@@ -136,11 +162,12 @@ export function LandingPage({ warmupOptions }: LandingPageProps = {}): React.JSX
               </>
             ) : (
               <>
-                <Link to={ROUTES.LOGIN} className={styles.linkButtonGhost}>
+                <Link to={ROUTES.LOGIN} className={styles.linkButtonOutline}>
                   Entrar
                 </Link>
                 <Link to={ROUTES.REGISTER} className={styles.linkButtonPrimary}>
-                  Começar agora
+                  <span>Começar agora</span>
+                  <ArrowRightIcon size={15} />
                 </Link>
               </>
             )}
@@ -162,41 +189,50 @@ export function LandingPage({ warmupOptions }: LandingPageProps = {}): React.JSX
       )}
 
       <main className={styles.main}>
+        <div className={styles.editorialIndexBar}>
+          <div className={styles.indexLeft}>
+            <span className={styles.indexMarker}>ED. 01</span>
+            <span className={styles.indexMetaText}>BIBLIOTECA DE REFERÊNCIAS TÉCNICAS</span>
+          </div>
+          <span className={styles.indexRight}>PRIVADO POR PADRÃO · COMPARTILHAMENTO SOB DEMANDA</span>
+        </div>
+
         <div className={styles.heroGrid}>
           <section className={styles.heroCopyColumn} aria-labelledby="landing-headline">
-            <p className={styles.eyebrow}>CURADORIA PESSOAL · PRIVADO POR PADRÃO</p>
-            <h2 id="landing-headline" className={styles.headline}>
-              Seu arquivo pessoal de referências técnicas na web.
-            </h2>
-            <p className={styles.lead}>
-              Salve links de estudo e documentação com contexto, organize tudo por coleções e tags
-              e publique apenas as listas que decidir compartilhar — sem ruído, sem algoritmo e sem
-              expor suas notas privadas.
-            </p>
+            <div className={styles.heroIntro}>
+              <h2 id="landing-headline" className={styles.headline}>
+                Seu arquivo pessoal de referências técnicas na web.
+              </h2>
+              <p className={styles.lead}>
+                Salve documentações, artigos e guias de estudo com contexto, estruture tudo por
+                coleções e tags e publique apenas os recortes que decidir compartilhar — mantendo
+                suas notas pessoais sempre privadas.
+              </p>
 
-            {isAuthenticated ? (
-              <div className={styles.ctaGroup}>
-                <Link to={ROUTES.LIBRARY} className={styles.linkButtonPrimary}>
-                  <span>Acessar minha biblioteca</span>
-                  <ArrowRightIcon size={16} />
-                </Link>
-                <Link to={ROUTES.COLLECTIONS} className={styles.linkButtonSecondary}>
-                  <FolderIcon size={16} />
-                  <span>Gerenciar coleções</span>
-                </Link>
-              </div>
-            ) : (
-              <div className={styles.ctaGroup}>
-                <Link to={ROUTES.REGISTER} className={styles.linkButtonPrimary}>
-                  <span>Começar agora</span>
-                  <ArrowRightIcon size={16} />
-                </Link>
-                <Link to={ROUTES.LOGIN} className={styles.linkButtonSecondary}>
-                  <KeyIcon size={16} />
-                  <span>Entrar</span>
-                </Link>
-              </div>
-            )}
+              {isAuthenticated ? (
+                <div className={styles.ctaGroup}>
+                  <Link to={ROUTES.LIBRARY} className={styles.ctaPrimaryLarge}>
+                    <span>Acessar minha biblioteca</span>
+                    <ArrowRightIcon size={17} />
+                  </Link>
+                  <Link to={ROUTES.COLLECTIONS} className={styles.ctaSecondaryLarge}>
+                    <FolderIcon size={16} />
+                    <span>Gerenciar coleções</span>
+                  </Link>
+                </div>
+              ) : (
+                <div className={styles.ctaGroup}>
+                  <Link to={ROUTES.REGISTER} className={styles.ctaPrimaryLarge}>
+                    <span>Começar agora</span>
+                    <ArrowRightIcon size={17} />
+                  </Link>
+                  <Link to={ROUTES.LOGIN} className={styles.ctaSecondaryLarge}>
+                    <KeyIcon size={16} />
+                    <span>Entrar</span>
+                  </Link>
+                </div>
+              )}
+            </div>
 
             <section className={styles.demoBox} aria-labelledby="demo-box-title">
               <div className={styles.demoHeader}>
@@ -206,25 +242,29 @@ export function LandingPage({ warmupOptions }: LandingPageProps = {}): React.JSX
                 <span className={styles.demoMeta}>ISOLADA · EXPIRA EM 24H</span>
               </div>
               <p className={styles.demoDescription}>
-                Crie uma conta temporária pré-populada com links reais, tags e coleções para
-                testar busca, filtros e compartilhamento público no seu próprio espaço isolado.
+                Inicie uma conta temporária já populada com as coleções{' '}
+                <strong>Backend &amp; APIs</strong>, <strong>Frontend &amp; UI</strong> e{' '}
+                <strong>Banco de Dados &amp; Infra</strong> para testar busca por trigramas, filtros
+                e organização em ambiente isolado.
               </p>
 
               <div className={styles.demoActions}>
                 <Button
                   variant="secondary"
+                  className={styles.demoButton}
                   isLoading={isStartingDemo}
                   loadingText="Preparando conta demo..."
                   disabled={isAuthLoading}
+                  rightIcon={<ArrowRightIcon size={15} />}
                   onClick={() => {
                     void handleStartDemo();
                   }}
                 >
                   Entrar como demo
                 </Button>
-                <Link to={publicPreviewPath} className={styles.linkButtonGhost}>
+                <Link to={publicPreviewPath} className={styles.inlineEditorialLink}>
                   <span>Ver exemplo público</span>
-                  <ExternalLinkIcon size={15} />
+                  <ExternalLinkIcon size={14} />
                 </Link>
               </div>
 
@@ -238,15 +278,21 @@ export function LandingPage({ warmupOptions }: LandingPageProps = {}): React.JSX
           </section>
 
           <aside className={styles.previewPanel} aria-labelledby="preview-panel-title">
+            <div className={styles.previewTopStrip}>
+              <span className={styles.previewEyebrow}>PRÉVIA DO COMPARTILHAMENTO PÚBLICO</span>
+              <span className={styles.previewCount}>04 ITENS EM DESTAQUE</span>
+            </div>
+
             <div className={styles.previewHeader}>
-              <p className={styles.previewEyebrow}>PRÉVIA DO COMPARTILHAMENTO PÚBLICO</p>
-              <h2 id="preview-panel-title" className={styles.previewTitle}>
-                Arquitetura &amp; Web Moderna
-              </h2>
-              <p className={styles.previewSubtitle}>
-                Quando você ativa o modo público de uma coleção, ela ganha uma URL dedicada somente
-                leitura. O restante da biblioteca permanece privado.
-              </p>
+              <div className={styles.previewTitleBlock}>
+                <h2 id="preview-panel-title" className={styles.previewTitle}>
+                  Arquitetura &amp; Web Moderna
+                </h2>
+                <p className={styles.previewSubtitle}>
+                  Ao publicar uma coleção, ela recebe um endereço dedicado somente para leitura. O
+                  restante do seu catálogo permanece fechado.
+                </p>
+              </div>
 
               <div className={styles.collectionBadges}>
                 <span className={styles.visibilityBadgePublic}>
@@ -262,10 +308,25 @@ export function LandingPage({ warmupOptions }: LandingPageProps = {}): React.JSX
 
             <ul className={styles.sampleList}>
               {SAMPLE_CURATION.map((item) => (
-                <li key={item.domain} className={styles.sampleItem}>
-                  <p className={styles.sampleItemTitle}>{item.title}</p>
-                  <span className={styles.sampleItemDomain}>{item.domain}</span>
+                <li key={item.code} className={styles.sampleItem}>
+                  <div className={styles.sampleMetaRow}>
+                    <span className={styles.sampleCode}>{item.code}</span>
+                    <span className={styles.sampleDomain}>{item.domain}</span>
+                    <span className={styles.sampleCollection}>{item.collection}</span>
+                  </div>
+
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.sampleItemLink}
+                  >
+                    <span className={styles.sampleItemTitle}>{item.title}</span>
+                    <ExternalLinkIcon size={14} className={styles.sampleExternalIcon} />
+                  </a>
+
                   <p className={styles.sampleItemDescription}>{item.description}</p>
+
                   <div className={styles.sampleTags}>
                     {item.tags.map((tag) => (
                       <span key={tag} className={styles.sampleTag}>
@@ -278,15 +339,16 @@ export function LandingPage({ warmupOptions }: LandingPageProps = {}): React.JSX
             </ul>
 
             <p className={styles.privacyNote}>
-              Notas pessoais privadas e coleções privadas nunca são incluídas nas respostas ou páginas
-              públicas.
+              Notas pessoais privadas e coleções privadas nunca são incluídas nas respostas ou
+              páginas públicas.
             </p>
 
             <div className={styles.previewFooter}>
               <span className={styles.slugReadout}>
-                <TagIcon size={12} /> {publicPreviewPath}
+                <TagIcon size={13} />
+                <span>{publicPreviewPath}</span>
               </span>
-              <Link to={publicPreviewPath} className={styles.linkButtonSecondary}>
+              <Link to={publicPreviewPath} className={styles.dossierActionLink}>
                 <span>Abrir coleção pública</span>
                 <ArrowRightIcon size={15} />
               </Link>
@@ -294,38 +356,64 @@ export function LandingPage({ warmupOptions }: LandingPageProps = {}): React.JSX
           </aside>
         </div>
 
+        <div className={styles.halftoneDivider} aria-hidden="true" />
+
         <section className={styles.stepsSection} aria-labelledby="steps-heading">
-          <h2 id="steps-heading" className={styles.sectionHeading}>
-            Fluxo editorial em três etapas
-          </h2>
+          <div className={styles.stepsHeader}>
+            <span className={styles.stepsKicker}>MÉTODO // ESTRUTURA DE ARQUIVO</span>
+            <h2 id="steps-heading" className={styles.sectionHeading}>
+              Fluxo editorial em três etapas
+            </h2>
+          </div>
+
           <div className={styles.stepsGrid}>
-            <article className={styles.stepCard}>
-              <span className={styles.stepIndex}>01</span>
+            <article className={styles.stepColumn}>
+              <div className={styles.stepIndexRow}>
+                <span className={styles.stepIndex}>01</span>
+                <span className={styles.stepRuleLabel}>CAPTURA</span>
+              </div>
               <h3 className={styles.stepTitle}>Salvar referências</h3>
               <p className={styles.stepText}>
-                Guarde URLs com título, descrição opcional e notas pessoais privadas visíveis apenas
-                na sua conta autenticada.
+                Guarde URLs verificadas com título claro, descrição contextual e notas pessoais
+                restritas exclusivamente à sua sessão autenticada.
               </p>
             </article>
-            <article className={styles.stepCard}>
-              <span className={styles.stepIndex}>02</span>
+
+            <article className={styles.stepColumn}>
+              <div className={styles.stepIndexRow}>
+                <span className={styles.stepIndex}>02</span>
+                <span className={styles.stepRuleLabel}>CATALOGAÇÃO</span>
+              </div>
               <h3 className={styles.stepTitle}>Organizar com precisão</h3>
               <p className={styles.stepText}>
-                Combine coleções temáticas e tags normalizadas com busca em português e ordenação
-                rápida.
+                Estruture por coleções temáticas e tags normalizadas, combinando pesquisa tolerante
+                a variações, filtros combinados e ordenação determinística.
               </p>
             </article>
-            <article className={styles.stepCard}>
-              <span className={styles.stepIndex}>03</span>
+
+            <article className={styles.stepColumn}>
+              <div className={styles.stepIndexRow}>
+                <span className={styles.stepIndex}>03</span>
+                <span className={styles.stepRuleLabel}>PUBLICAÇÃO</span>
+              </div>
               <h3 className={styles.stepTitle}>Compartilhar sob demanda</h3>
               <p className={styles.stepText}>
-                Torne uma coleção pública para gerar um link dedicado e revogue o acesso a qualquer
-                momento com um clique.
+                Gere uma URL pública somente para leitura para qualquer coleção selecionada e
+                revogue o endereço imediatamente quando desejar encerrar o acesso.
               </p>
             </article>
           </div>
         </section>
       </main>
+
+      <footer className={styles.footer}>
+        <div className={styles.footerInner}>
+          <span className={styles.footerBrand}>LINKVAULT — ARQUIVO DIGITAL DE REFERÊNCIAS</span>
+          <span className={styles.footerMeta}>
+            ISOLAMENTO POR CONTA · SESSÕES SERVER-SIDE · ACESSO PÚBLICO SOMENTE LEITURA
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }

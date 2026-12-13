@@ -1,7 +1,7 @@
 # LinkVault — Diretrizes de Identidade Visual e UI/UX
 
 > **Status:** direção visual aprovada para orientar a implementação do frontend  
-> **Versão:** 1.0  
+> **Versão:** 2.0  
 > **Idioma da interface:** português (pt-BR)  
 > **Referência complementar:** `docs/SPEC.md` e `docs/DEVELOPMENT.md`
 
@@ -21,10 +21,11 @@ A aplicação deve lembrar uma biblioteca digital de referências cuidadosamente
 
 A personalidade visual deve vir principalmente de:
 
-- tipografia e hierarquia de informação;
-- organização em grid e alinhamentos consistentes;
-- tons quentes inspirados em papel e materiais impressos;
-- divisores, bordas e superfícies bem dosados;
+- contraste tipográfico forte (títulos expressivos, hierarquia clara e respiro generoso);
+- organização em grid amplo, filetes estruturais nítidos e alinhamentos consistentes;
+- contraste entre **tinta preta gráfica** e **papel amarelado** com textura sutil de impressão;
+- destaques pontuais em **amarelo marca-texto** e **ocre vivo** para orientar o olhar até o que é clicável ou ativo;
+- cantos retos e geometria limpa, substituindo caixas arredondadas excessivas por linhas e divisores;
 - apresentação intencional de títulos, domínios, datas, categorias e quantidades;
 - interações claramente identificáveis e feedbacks discretos.
 
@@ -46,44 +47,56 @@ A interface deve parecer um produto coeso. Não devemos adicionar efeitos ou ele
 
 ### 2.1. Direção
 
-O tema padrão é **claro e quente**, com predominância de amarelo-bege e tons de papel envelhecido. A interface não deve utilizar branco puro como fundo dominante.
+O tema padrão é **claro, quente e de alto contraste gráfico**: uma base de papel amarelado combinada com **preto de tinta de impressão** para texto, estrutura e ações principais, complementada por **amarelo marca-texto** e **ocre vivo** para realçar itens clicáveis, estados selecionados e pontos de atenção.
 
-A paleta deve transmitir acolhimento e uma atmosfera editorial, sem parecer sépia, vintage ou excessivamente amarelada. O texto principal utiliza um grafite quente para manter legibilidade e contraste.
+A interface não deve utilizar branco puro como fundo dominante nem recorrer a uma paleta monocromática marrom/alaranjada que reduza o contraste entre conteúdo e ação. A sensação desejada é a de um catálogo impresso contemporâneo ou publicação suíça anotada com marca-texto.
 
 ### 2.2. Cores-base
 
 | Token | Cor | Uso principal |
 |---|---|---|
-| `--color-paper` | `#E9DFC8` | Fundo geral da aplicação (canvas). |
-| `--color-surface` | `#F0E7D4` | Superfícies de conteúdo, formulários e áreas elevadas em relação ao fundo. |
-| `--color-archive` | `#D9CEB7` | Superfícies secundárias, realces discretos e elementos de apoio. |
-| `--color-divider` | `#C8BBA2` | Bordas, linhas divisórias e separação de grupos. |
-| `--color-ink` | `#302E26` | Títulos e textos principais. |
-| `--color-muted` | `#777568` | Elementos secundários, ícones discretos e detalhes não essenciais. |
-| `--color-muted-text` | `#665F50` | Texto secundário pequeno, quando for necessário manter contraste mais alto. |
-| `--color-accent` | `#A45D43` | Destaques editoriais, pequenos indicadores e detalhes de identidade. |
-| `--color-accent-strong` | `#854832` | Ações principais, links ou estados de foco que precisem de maior contraste. |
+| `--color-paper` | `#EBD9A0` | Fundo geral da aplicação (canvas de papel amarelado). |
+| `--color-surface` | `#F3E6B8` | Superfícies de conteúdo, formulários e áreas levemente destacadas do canvas. |
+| `--color-paper-elevated` | `#FAF1D2` | Sobreposições (diálogos, menus suspensos, toasts) e campos interativos. |
+| `--color-archive` | `#DFC988` | Superfícies secundárias, faixas de apoio e agrupamentos discretos. |
+| `--color-divider` | `#C2AD6F` | Bordas e linhas divisórias secundárias. |
+| `--color-rule` | `#141413` | Filetes estruturais suíços, separadores principais de seção e bordas de ênfase. |
+| `--color-ink` | `#141413` | Tinta preta gráfica para títulos, textos principais e ações primárias. |
+| `--color-muted` | `#5C5749` | Ícones discretos, separadores tipográficos e detalhes não essenciais. |
+| `--color-muted-text` | `#454136` | Texto secundário e metadados com alto contraste sobre papel amarelado. |
+| `--color-accent-strong` | `#141413` | Ações primárias preenchidas, bordas fortes e controles ativos (com texto `--color-on-accent`). |
+| `--color-accent` | `#2E2D29` | Estado de hover de ações primárias escuras e variações sutis de tinta. |
+| `--color-on-accent` | `#FAF1D2` | Texto e ícones sobre superfícies escuras (`--color-ink` / `--color-accent-strong`). |
+| `--color-highlight` | `#F5C400` | Realce de fundo estilo amarelo marca-texto saturado (links em destaque, hover editorial, seleção de texto, filtros/estados ativos). |
+| `--color-highlight-strong` | `#E0A800` | Variação mais intensa do marca-texto para hover ou bordas de realce. |
+| `--color-highlight-soft` | `#F9DC68` | Realce suave de fundo para linhas ou áreas em foco discreto. |
+| `--color-on-highlight` | `#141413` | Texto sempre em preto tinta sobre qualquer superfície de marca-texto. |
+| `--color-ochre` | `#BD7600` | Ocre vivo para marcadores editoriais, filetes de acento e detalhes gráficos. |
+| `--color-ochre-strong` | `#804E00` | Ocre escuro com contraste AA sobre papel amarelado para rótulos curtos, bordas e indicadores textuais. |
 
-As cores são tokens semânticos: componentes devem consumi-las por meio das variáveis centralizadas, evitando valores hexadecimais repetidos em CSS Modules.
+As cores são tokens semânticos: componentes devem consumi-las por meio das variáveis centralizadas em `frontend/src/styles/tokens.css`, evitando valores hexadecimais repetidos em CSS Modules.
 
 ### 2.3. Hierarquia de superfícies
 
-Organizar a interface em níveis sutis:
+Organizar a interface em níveis nítidos, priorizando separação por filetes e espaçamento:
 
-- **Canvas:** `Paper`, como fundo predominante.
-- **Surface:** `Soft Paper`, para áreas de conteúdo e controles.
-- **Surface secundária:** `Archive`, para agrupamentos ou realces discretos.
-- **Divisores:** `Divider`, para separar áreas sem criar caixas excessivas.
+- **Canvas:** `Paper` (`#EBD9A0`), como fundo predominante com granulação sutil de papel.
+- **Surface:** `Soft Paper` (`#F3E6B8`), para áreas de conteúdo, inputs e hover de linhas.
+- **Elevated:** `Paper Elevated` (`#FAF1D2`), reservado para menus, diálogos e toasts.
+- **Surface secundária:** `Archive` (`#DFC988`), para faixas de apoio, cabeçalhos compactos ou realces neutros.
+- **Divisores e Filetes:** `Divider` (`#C2AD6F`) para separações internas e `Rule` (`#141413`) para marcar estrutura de páginas e seções.
 
-Não é necessário colocar cada componente em uma superfície própria. A hierarquia também pode ser construída com espaçamento, alinhamento e linhas divisórias.
+Não é necessário colocar cada componente em uma superfície própria. A hierarquia deve ser construída principalmente por tipografia, alinhamento, espaçamento e linhas divisórias.
 
 ### 2.4. Regras de uso e contraste
 
 - Não utilizar branco puro como fundo principal.
-- Não utilizar o terracota em grandes áreas sem necessidade.
-- Reservar `Accent` para poucos pontos de atenção; não colorir todas as tags ou todos os ícones.
-- Para botões preenchidos com texto claro, preferir `Accent Strong`.
-- Para textos secundários pequenos, preferir `Muted Text` em vez de `Muted` quando o contraste de `Muted` não for suficiente.
+- Evitar combinações de marrom/laranja-escuro que reduzam a nitidez entre estrutura e conteúdo.
+- Utilizar **preto tinta (`--color-ink` / `--color-accent-strong`)** com texto `--color-on-accent` para botões primários e controles de maior hierarquia.
+- Utilizar **amarelo marca-texto (`--color-highlight`)** exclusivamente como **fundo de realce** ou marcador gráfico com texto em `--color-on-highlight` (`#141413`) — nunca usar amarelo claro como cor de texto sobre o fundo de papel.
+- Quando for necessário texto colorido de destaque sobre papel claro (como *eyebrows* ou índices), preferir `--color-ink` ou `--color-ochre-strong` (`#804E00`), garantindo contraste WCAG AA.
+- Reservar `--color-highlight` e `--color-ochre` para pontos de atenção reais (itens clicáveis, filtros ativos, foco, seleção e CTAs); não pintar todos os elementos da tela.
+- Para textos secundários pequenos, preferir `--color-muted-text` em vez de `--color-muted`.
 - Não depender apenas da cor para indicar estado, erro, sucesso, visibilidade ou interatividade.
 - Validar o contraste dos pares reais de texto e fundo durante a implementação, inclusive em hover, foco, desabilitado e erro.
 
@@ -104,11 +117,12 @@ A escolha final deve priorizar legibilidade, boa renderização em diferentes ta
 
 ### 3.2. Hierarquia
 
-- **Títulos de página:** fortes e fáceis de localizar, sem ocupar espaço excessivo.
+- **Títulos de destaque (Landing e cabeçalhos editoriais):** expressivos e de escala generosa (`--text-display`, `--text-3xl`), com entrelinha justa (`1.02` a `1.12`) e *letter-spacing* negativo (`-0.03em`), criando tensão visual típica do design suíço.
+- **Títulos de página interna:** fortes e fáceis de localizar (`--text-2xl`), ancorados por filete inferior nítido.
 - **Títulos de coleções e links:** devem ter destaque suficiente para serem reconhecidos como conteúdo e, quando aplicável, como ações clicáveis.
-- **Descrições:** menores e visualmente subordinadas aos títulos.
-- **Metadados:** compactos, com contraste suficiente e tratamento consistente.
-- **Rótulos de campos e botões:** claros e diretos.
+- **Descrições:** menores, com largura máxima controlada (`--measure-prose`, em torno de `62ch`) e visualmente subordinadas aos títulos.
+- **Metadados:** compactos em `IBM Plex Mono`, com contraste alto (`--color-muted-text`) e tratamento consistente.
+- **Rótulos de campos e botões:** claros, diretos e firmes.
 
 A fonte monoespaçada não deve ser utilizada em parágrafos, títulos principais ou em toda a interface.
 
@@ -126,30 +140,37 @@ Os exemplos são referências de estilo. O conteúdo apresentado ao usuário dev
 
 ---
 
-## 4. Grid, espaçamento e forma
+## 4. Grid, espaçamento, forma e textura
 
 ### 4.1. Grid
 
-- Utilizar uma estrutura de grid consistente entre páginas.
-- Alinhar títulos, descrições, ferramentas de pesquisa e conteúdo principal.
+- Utilizar uma estrutura de grid consistente e **mais ampla** entre páginas (`--container-max: 84rem` nas páginas internas e `--container-wide: 90rem` em composições editoriais amplas como a landing page), aproveitando melhor a largura disponível em monitores desktop.
+- Alinhar títulos, descrições, ferramentas de pesquisa e conteúdo principal sob colunas claras, admitindo composições assimétricas no estilo *Editorial Swiss* (ex.: coluna estreita de índice/metadados à esquerda e conteúdo principal à direita).
 - Manter uma hierarquia previsível entre navegação, cabeçalho da página e área de conteúdo.
-- Em telas grandes, aproveitar a largura disponível sem esticar linhas de texto excessivamente.
-- Nas telas pequenas, priorizar uma coluna e reorganizar a navegação sem rolagem horizontal.
+- Mesmo em containers amplos, preservar uma medida confortável de leitura para textos corridos (`--measure-prose: 62ch`), evitando linhas excessivamente longas.
+- Nas telas pequenas (mobile), priorizar uma coluna limpa, reduzir espaçamentos proporcionais e reorganizar a navegação sem rolagem horizontal.
 
 ### 4.2. Espaçamento
 
-Utilizar uma escala de espaçamento consistente, preferencialmente baseada em múltiplos de 4 ou 8 px. A densidade deve ser controlada pelo contexto da página, não por espaçamentos arbitrários entre componentes semelhantes.
+Utilizar uma escala de espaçamento consistente em múltiplos de 4 e 8 px (de `--space-1` até `--space-20`), dando respiro real entre seções e grupos tipográficos. A densidade deve ser controlada pelo contexto da página, evitando elementos amontoados ou margens arbitrárias entre componentes semelhantes.
 
 ### 4.3. Bordas e cantos
 
-- Preferir bordas finas e discretas a sombras pesadas.
-- Utilizar cantos levemente arredondados, sem transformar todos os elementos em pílulas.
-- Reservar cartões e superfícies delimitadas para componentes que realmente formem uma unidade de conteúdo ou ação.
-- Não usar cartões como solução automática para cada linha, campo ou seção.
+- Adotar **cantos retos (`0px`)** em botões, inputs, tags, badges, superfícies, listas e diálogos (`--radius-sm/md/lg: 0px`), reforçando a precisão geométrica do *Editorial Swiss*.
+- Utilizar dois níveis de linha: **filetes estruturais (`1px` ou `2px` em `--color-rule`)** para separar grandes seções/cabeçalhos e **divisores discretos (`1px` em `--color-divider`)** para separações internas.
+- Preferir linhas de catálogo separadas por divisores horizontais em vez de envolver cada item ou grupo em um cartão isolado.
+- Reservar superfícies fechadas apenas para componentes que realmente formem uma unidade de destaque, sobreposição ou ação delimitada.
 
 ### 4.4. Profundidade
 
-A profundidade deve vir principalmente da diferença entre canvas, superfícies e bordas. Sombras podem existir em menus e diálogos quando ajudarem a indicar sobreposição, mas devem ser discretas.
+A profundidade deve vir principalmente da diferença entre canvas, superfícies, filetes e contraste tipográfico. Em elementos interativos pontuais, pode-se utilizar deslocamento gráfico sólido discreto estilo impresso/carimbo (`--shadow-stamp`), evitando sombras difusas em elementos comuns. Sombras suaves discretas ficam restritas a menus e diálogos sobrepostos (`--shadow-overlay`).
+
+### 4.5. Textura de papel e retícula halftone
+
+Para aproximar a experiência visual de um arquivo impresso sem prejudicar desempenho ou legibilidade, a textura opera em duas camadas complementares:
+
+1. **Granulação de papel global (canvas):** uma textura de grão muito sutil aplicada via SVG `feTurbulence` em `body::before` (baixa opacidade, `mix-blend-mode: multiply`, `pointer-events: none`), eliminando o aspecto plástico de cor chapada sem carregar imagens externas. Deve ser desativada em modos de alto contraste (`prefers-contrast: more`) e impressão (`@media print`).
+2. **Retícula halftone (pontos de impressão):** inspirada em impressão editorial/risografia, usada **localmente** como recurso gráfico de composição (por exemplo, faixas decorativas na landing page, cabeçalhos editoriais, divisões visuais ou pano de fundo discreto de estados vazios). **Nunca** aplicar retícula densa diretamente atrás de textos pequenos, formulários ou tabelas de leitura contínua.
 
 ---
 
@@ -161,13 +182,13 @@ A profundidade deve vir principalmente da diferença entre canvas, superfícies 
 
 Todo elemento interativo deve apresentar pelo menos uma pista visual clara em seu estado normal, sem depender exclusivamente de hover. Conforme o componente, isso pode incluir:
 
-- aparência de botão, com preenchimento ou borda perceptível;
-- título com tratamento visual de link;
-- ícone vetorial de navegação ou abertura;
-- superfície delimitada que indique uma unidade clicável;
+- aparência de botão nítido com cantos retos: preenchimento em preto tinta (`--color-ink`) para a ação principal ou borda definida (`--color-rule` / `--color-divider`) para ações secundárias;
+- título com tratamento visual inequívoco de link (sublinhado contínuo ou realce em `--color-highlight` no hover/foco);
+- ícone vetorial de navegação ou abertura externa (`↗` em SVG) já visível em estado normal;
+- marcação cromática clara em `--color-highlight` (amarelo marca-texto) ou inversão preto/papel para itens selecionados e filtros ativos;
 - rótulo de ação explícito, como “Abrir coleção” ou “Adicionar link”.
 
-O hover reforça a affordance, mas não deve ser a única maneira de descobrir a interação.
+O hover reforça a affordance (por exemplo, aplicando realce `--color-highlight` ou deslocamento `--shadow-stamp`), mas não deve ser a única maneira de descobrir a interação.
 
 ### 5.2. Links salvos
 
@@ -356,15 +377,15 @@ A identidade deve permanecer consistente, mas a densidade e a composição podem
 
 ### 10.1. Landing page
 
-**Direção:** editorial, espaçosa e introdutória.
+**Direção:** editorial, ampla, espaçosa e introdutória — vitrine principal da linguagem *Editorial Swiss*.
 
-- Apresentar o nome e a proposta do LinkVault com clareza.
-- Utilizar título de destaque e descrição curta.
-- Demonstrar visualmente a organização de links e coleções sem transformar a página em um dashboard completo.
-- Dar destaque evidente às ações de cadastro, login e acesso demo.
+- Apresentar o nome e a proposta do LinkVault com escala tipográfica forte (`--text-display`) e descrição curta com medida controlada.
+- Aproveitar melhor a largura do viewport em desktop com grid assimétrico e filetes horizontais nítidos (`--color-rule`) separando as seções.
+- Demonstrar visualmente a organização de links e coleções em formato de catálogo/dossiê, sem transformar a página em um dashboard completo nem empilhar cartões redundantes.
+- Dar destaque imediato às ações de cadastro, login e acesso demo usando contraste preto tinta + amarelo marca-texto (`--color-highlight`).
 - Apresentar o compartilhamento público e um exemplo de coleção.
-- Manter a composição leve e responsiva.
-- Preservar o fundo em tom de papel, com textura apenas se for extremamente sutil.
+- Utilizar a textura de papel global e a retícula *halftone* localizada (ex.: faixa editorial no hero ou rodapé) sem competir com o texto.
+- Manter a composição leve, legível e responsiva no mobile.
 
 ### 10.2. Biblioteca pessoal
 
@@ -511,8 +532,10 @@ Estas restrições devem ser consideradas durante o design, a implementação e 
 - gradientes exagerados, brilhos, neon e efeitos luminosos;
 - fundo branco puro como tema predominante;
 - cartões para absolutamente todos os elementos;
-- cantos exageradamente arredondados e elementos em formato de pílula sem necessidade;
-- sombras pesadas e profundidade artificial;
+- cantos arredondados ou elementos em formato de pílula (a identidade adota cantos retos `0px`);
+- sombras difusas pesadas e profundidade artificial;
+- retícula *halftone* ou textura densa sob blocos de texto corrido ou formulários;
+- texto amarelo claro diretamente sobre papel claro (baixo contraste);
 - emojis em qualquer parte da interface;
 - ícones decorativos ou sem função reconhecível;
 - símbolos Unicode ambíguos usados como substitutos improvisados de ícones;
@@ -529,7 +552,7 @@ Estas restrições devem ser consideradas durante o design, a implementação e 
 
 ### Prompt negativo resumido
 
-> Não utilizar emojis. Não utilizar glassmorphism, gradientes exagerados, neon, sombras pesadas, cartões para tudo, cantos excessivamente arredondados, animações constantes, parallax, ícones decorativos, fontes monoespaçadas em excesso, gráficos artificiais, blobs ou elementos flutuantes. Evitar branco puro, templates SaaS genéricos e efeitos sem função. Não fazer links e coleções clicáveis parecerem texto estático. Não depender apenas de hover para indicar interatividade. Preferir ícones SVG consistentes ou caracteres ASCII simples quando apropriado.
+> Não utilizar emojis. Não utilizar glassmorphism, gradientes exagerados, neon, sombras difusas pesadas, cartões para tudo, cantos arredondados ou pílulas, animações constantes, parallax, ícones decorativos, fontes monoespaçadas em excesso, gráficos artificiais, blobs ou elementos flutuantes. Evitar branco puro, paleta excessivamente marrom/alaranjada, templates SaaS genéricos e efeitos sem função. Não colocar retícula densa atrás de texto pequeno nem texto amarelo claro sobre papel claro. Não fazer links e coleções clicáveis parecerem texto estático. Não depender apenas de hover para indicar interatividade. Preferir cantos retos, filetes nítidos, tinta preta sobre papel texturizado, realces pontuais em amarelo marca-texto/ocre vivo e ícones SVG consistentes.
 
 ---
 
@@ -538,9 +561,10 @@ Estas restrições devem ser consideradas durante o design, a implementação e 
 Antes de considerar uma página pronta, verificar:
 
 ### Identidade
-- [ ] A página utiliza a paleta quente de papel e bege.
-- [ ] A hierarquia tipográfica está clara e consistente.
-- [ ] O grid e os alinhamentos seguem os padrões da aplicação.
+- [ ] A página utiliza a paleta de papel amarelado + tinta preta gráfica + destaques pontuais em amarelo marca-texto/ocre vivo.
+- [ ] Os cantos são retos (`0px`) e a estrutura usa filetes e divisores em vez de cartões para tudo.
+- [ ] A hierarquia tipográfica tem contraste claro e aproveita bem a largura disponível (mantendo leitura confortável e adaptação mobile).
+- [ ] A textura de papel e eventuais retículas *halftone* reforçam a estética impressa sem prejudicar a legibilidade.
 - [ ] A composição parece pertencer ao LinkVault, e não a um template genérico.
 
 ### Interatividade
