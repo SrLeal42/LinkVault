@@ -57,8 +57,13 @@ function PublicTopbar(): React.JSX.Element {
     <header className={styles.topbar}>
       <div className={styles.topbarInner}>
         <Link to={ROUTES.HOME} className={styles.brandLink}>
-          <span className={styles.brandTitle}>LinkVault</span>
-          <span className={styles.brandTag}>Arquivo Digital</span>
+          <span className={styles.brandStamp} aria-hidden="true">
+            LV
+          </span>
+          <span className={styles.brandTextGroup}>
+            <span className={styles.brandTitle}>LinkVault</span>
+            <span className={styles.brandTag}>ARQUIVO DIGITAL</span>
+          </span>
         </Link>
 
         <nav className={styles.topbarNav} aria-label="Navegação principal">
@@ -523,6 +528,8 @@ function PublicCollectionView({
           </>
         )}
       </main>
+
+      <div className={styles.halftonePlinth} aria-hidden="true" />
 
       <footer className={styles.pageFooter}>
         <div className={styles.pageFooterInner}>

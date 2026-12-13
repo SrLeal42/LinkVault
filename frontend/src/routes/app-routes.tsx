@@ -69,7 +69,7 @@ function RouteLoadingFallback(): React.JSX.Element {
 
 function NotFoundPage(): React.JSX.Element {
   return (
-    <main style={{ padding: 'var(--space-8)', maxWidth: '42rem', margin: '0 auto' }}>
+    <main style={{ padding: 'var(--space-10) var(--space-6)', maxWidth: '48rem', margin: '0 auto' }}>
       <EmptyState
         eyebrow="404"
         title="Página não encontrada"
@@ -78,10 +78,16 @@ function NotFoundPage(): React.JSX.Element {
           <Link
             to={ROUTES.HOME}
             style={{
-              color: 'var(--color-accent-strong)',
-              fontWeight: 600,
-              textDecoration: 'underline',
-              textUnderlineOffset: '0.2em',
+              display: 'inline-flex',
+              alignItems: 'center',
+              minHeight: '2.5rem',
+              padding: 'var(--space-2) var(--space-4)',
+              border: '1px solid var(--color-rule)',
+              backgroundColor: 'var(--color-ink)',
+              color: 'var(--color-on-accent)',
+              fontSize: 'var(--text-sm)',
+              fontWeight: 700,
+              textDecoration: 'none',
             }}
           >
             Voltar para o início
