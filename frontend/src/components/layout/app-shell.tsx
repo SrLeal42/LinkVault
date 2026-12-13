@@ -74,8 +74,13 @@ export function AppShell({ children }: AppShellProps = {}): React.JSX.Element {
       <aside className={styles.sidebar} aria-label="Menu lateral">
         <div className={styles.sidebarTop}>
           <Link to={ROUTES.HOME} className={styles.brandLink}>
-            <span className={styles.brandTitle}>LinkVault</span>
-            <span className={styles.brandTag}>Arquivo Digital</span>
+            <span className={styles.brandStamp} aria-hidden="true">
+              LV
+            </span>
+            <span className={styles.brandTextGroup}>
+              <span className={styles.brandTitle}>LinkVault</span>
+              <span className={styles.brandTag}>ARQUIVO DIGITAL</span>
+            </span>
           </Link>
 
           <nav className={styles.navSection} aria-label="Navegação da biblioteca">
@@ -105,7 +110,7 @@ export function AppShell({ children }: AppShellProps = {}): React.JSX.Element {
 
         <div className={styles.accountPanel}>
           {user && (
-            <DropdownMenu.Root>
+            <DropdownMenu.Root modal={false}>
               <DropdownMenu.Trigger asChild>
                 <button
                   type="button"
@@ -196,6 +201,7 @@ export function AppShell({ children }: AppShellProps = {}): React.JSX.Element {
         )}
 
         <main className={styles.mainContent}>{children ?? <Outlet />}</main>
+        <div className={styles.workspaceHalftone} aria-hidden="true" />
       </div>
 
       {!isDemo && (

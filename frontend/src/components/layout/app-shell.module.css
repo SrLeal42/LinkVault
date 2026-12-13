@@ -1,6 +1,6 @@
 .shell {
   display: grid;
-  grid-template-columns: 16.5rem minmax(0, 1fr);
+  grid-template-columns: 17rem minmax(0, 1fr);
   min-height: 100vh;
   background-color: var(--color-paper);
   color: var(--color-ink);
@@ -16,7 +16,7 @@
   gap: var(--space-6);
   padding: var(--space-6) var(--space-5);
   background-color: var(--color-surface);
-  border-right: 1px solid var(--color-divider);
+  border-right: 2px solid var(--color-rule);
   overflow-y: auto;
 }
 
@@ -27,31 +27,58 @@
 }
 
 .brandLink {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.125rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--color-divider);
   text-decoration: none;
   color: var(--color-ink);
 }
 
+.brandStamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.125rem;
+  height: 2.125rem;
+  background-color: var(--color-ink);
+  color: var(--color-on-accent);
+  border: 1px solid var(--color-rule);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  box-shadow: 2px 2px 0 0 var(--color-highlight);
+}
+
+.brandTextGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
 .brandLink:hover .brandTitle {
-  color: var(--color-accent-strong);
+  background-color: var(--color-highlight);
 }
 
 .brandTitle {
+  align-self: flex-start;
   font-family: var(--font-sans);
-  font-size: var(--text-xl);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  font-size: var(--text-lg);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
   color: var(--color-ink);
-  transition: color var(--transition-fast);
+  transition: background-color var(--transition-fast);
 }
 
 .brandTag {
   font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  font-size: 0.6875rem;
+  font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-muted-text);
@@ -67,11 +94,11 @@
   margin: 0;
   padding-left: var(--space-2);
   font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-muted-text);
+  color: var(--color-ochre-strong);
 }
 
 .navList {
@@ -87,11 +114,11 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 2.375rem;
+  min-height: 2.5rem;
   padding: var(--space-2) var(--space-3);
   border: 1px solid transparent;
   border-left-width: 3px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-none);
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-ink);
@@ -103,15 +130,22 @@
 }
 
 .navLink:hover {
-  background-color: var(--color-archive);
+  background-color: var(--color-paper-elevated);
   border-color: var(--color-divider);
 }
 
 .navLinkActive {
-  background-color: var(--color-archive);
-  border-color: var(--color-divider);
-  border-left-color: var(--color-accent-strong);
-  color: var(--color-ink);
+  background-color: var(--color-highlight);
+  border-color: var(--color-rule);
+  border-left-width: 4px;
+  border-left-color: var(--color-rule);
+  font-weight: 700;
+  color: var(--color-on-highlight);
+}
+
+.navLinkActive:hover {
+  background-color: var(--color-highlight-strong);
+  border-color: var(--color-rule);
 }
 
 .navLinkIcon {
@@ -120,12 +154,12 @@
 }
 
 .navLinkActive .navLinkIcon {
-  color: var(--color-accent-strong);
+  color: var(--color-on-highlight);
 }
 
 .accountPanel {
   padding-top: var(--space-4);
-  border-top: 1px solid var(--color-divider);
+  border-top: 1px solid var(--color-rule);
 }
 
 .accountTrigger {
@@ -136,7 +170,8 @@
   padding: var(--space-2) var(--space-3);
   background-color: var(--color-paper-elevated);
   border: 1px solid var(--color-divider);
-  border-radius: var(--radius-md);
+  border-bottom-color: var(--color-rule);
+  border-radius: var(--radius-none);
   color: var(--color-ink);
   text-align: left;
   cursor: pointer;
@@ -148,7 +183,7 @@
 .accountTrigger:hover:not(:disabled),
 .accountTrigger[data-state='open'] {
   background-color: var(--color-archive);
-  border-color: var(--color-muted-text);
+  border-color: var(--color-rule);
 }
 
 .accountTrigger:disabled {
@@ -163,13 +198,13 @@
   flex-shrink: 0;
   width: 2rem;
   height: 2rem;
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-sm);
-  background-color: var(--color-archive);
-  color: var(--color-accent-strong);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-none);
+  background-color: var(--color-ink);
+  color: var(--color-on-accent);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.04em;
 }
 
@@ -200,13 +235,13 @@
 .demoPill {
   flex-shrink: 0;
   padding: 0.0625rem var(--space-2);
-  border: 1px solid var(--color-warning);
-  border-radius: var(--radius-sm);
-  background-color: var(--color-warning-surface);
-  color: var(--color-warning);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-none);
+  background-color: var(--color-highlight);
+  color: var(--color-on-highlight);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -227,12 +262,13 @@
 
 .menuContent {
   z-index: 45;
-  min-width: max(var(--radix-dropdown-menu-trigger-width), 14rem);
+  min-width: max(var(--radix-dropdown-menu-trigger-width), 14.5rem);
   max-width: calc(100vw - 1.5rem);
   padding: var(--space-1);
   background-color: var(--color-paper-elevated);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--color-rule);
+  border-top: 3px solid var(--color-rule);
+  border-radius: var(--radius-none);
   box-shadow: var(--shadow-overlay);
 }
 
@@ -242,7 +278,7 @@
   gap: var(--space-2);
   width: 100%;
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-none);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -311,15 +347,15 @@
 }
 
 .demoBanner {
-  border-bottom: 1px solid var(--color-divider);
+  border-bottom: 1px solid var(--color-rule);
   background-color: var(--color-warning-surface);
   color: var(--color-warning);
 }
 
 .demoBannerInner {
-  max-width: 68rem;
+  max-width: var(--container-max);
   margin: 0 auto;
-  padding: var(--space-3) var(--space-6);
+  padding: var(--space-3) clamp(1.5rem, 3.5vw, 3rem);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -333,9 +369,10 @@
   align-items: center;
   gap: var(--space-2);
   font-family: var(--font-mono);
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  color: var(--color-ink);
 }
 
 .demoBannerText {
@@ -346,9 +383,37 @@
 .mainContent {
   flex: 1;
   width: 100%;
-  max-width: 68rem;
+  max-width: var(--container-max);
   margin: 0 auto;
-  padding: var(--space-8) var(--space-6);
+  padding: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.5rem, 3.5vw, 3rem) var(--space-12);
+}
+
+/* Textura halftone sutil ancorada na base da área de trabalho */
+.workspaceHalftone {
+  width: 100%;
+  height: 3.5rem;
+  margin-top: auto;
+  flex-shrink: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgb(20 20 19 / 0.42) 1.2px, transparent 1.45px),
+    radial-gradient(circle, rgb(20 20 19 / 0.24) 0.95px, transparent 1.2px);
+  background-size: 6px 6px, 6px 6px;
+  background-position: 0 0, 3px 3px;
+  -webkit-mask-image:
+    radial-gradient(ellipse 62% 130% at 24% 100%, #000 18%, transparent 78%),
+    radial-gradient(ellipse 58% 120% at 78% 100%, #000 15%, transparent 76%),
+    linear-gradient(to top, rgb(0 0 0 / 0.88) 0%, rgb(0 0 0 / 0.28) 58%, transparent 100%);
+  mask-image:
+    radial-gradient(ellipse 62% 130% at 24% 100%, #000 18%, transparent 78%),
+    radial-gradient(ellipse 58% 120% at 78% 100%, #000 15%, transparent 76%),
+    linear-gradient(to top, rgb(0 0 0 / 0.88) 0%, rgb(0 0 0 / 0.28) 58%, transparent 100%);
+}
+
+@media (prefers-contrast: more), print {
+  .workspaceHalftone {
+    display: none;
+  }
 }
 
 @media (max-width: 768px) {
@@ -362,7 +427,7 @@
     height: auto;
     justify-content: flex-start;
     border-right: none;
-    border-bottom: 1px solid var(--color-divider);
+    border-bottom: 2px solid var(--color-rule);
     padding: var(--space-4);
     gap: var(--space-3);
     overflow-y: visible;
@@ -370,6 +435,10 @@
 
   .sidebarTop {
     gap: var(--space-3);
+  }
+
+  .brandLink {
+    padding-bottom: var(--space-3);
   }
 
   .navLabel {
@@ -383,6 +452,7 @@
   }
 
   .navLink {
+    min-height: 2.375rem;
     border-left-width: 1px;
     border-color: var(--color-divider);
     background-color: var(--color-paper-elevated);
@@ -390,8 +460,9 @@
   }
 
   .navLinkActive {
-    background-color: var(--color-archive);
-    border-color: var(--color-accent-strong);
+    background-color: var(--color-highlight);
+    border-color: var(--color-rule);
+    border-left-width: 3px;
   }
 
   .accountPanel {
