@@ -238,7 +238,7 @@ describe('CollectionsPage (/collections)', () => {
     renderCollectionsApp([ROUTES.COLLECTIONS]);
 
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'Minhas Coleções' }),
+      await screen.findByRole('heading', { level: 2, name: 'Coleções' }),
     ).toBeInTheDocument();
     expect(await screen.findByText('002 LINKS')).toBeInTheDocument();
     expect(screen.getByText('001 LINK')).toBeInTheDocument();
@@ -516,7 +516,7 @@ describe('Navegação contextual e CollectionDetailPage (/collections/:collectio
     await user.click(within(confirmDialog).getByRole('button', { name: 'Excluir coleção' }));
 
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'Minhas Coleções' }),
+      await screen.findByRole('heading', { level: 2, name: 'Coleções' }),
     ).toBeInTheDocument();
     expect(screen.getByTestId('location-full')).toHaveTextContent(ROUTES.COLLECTIONS);
   });

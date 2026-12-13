@@ -158,7 +158,7 @@ describe('TagsPage (/tags)', () => {
     renderTagsApp();
 
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'Gerenciar Tags' }),
+      await screen.findByRole('heading', { level: 2, name: 'Tags' }),
     ).toBeInTheDocument();
     expect(await screen.findByText('#fastapi')).toBeInTheDocument();
     expect(screen.getByText('003 LINKS')).toBeInTheDocument();
@@ -379,7 +379,7 @@ describe('TagsPage (/tags)', () => {
     await user.click(filterShortcut);
 
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'Minha Biblioteca' }),
+      await screen.findByRole('heading', { level: 2, name: 'Biblioteca' }),
     ).toBeInTheDocument();
     expect(screen.getByTestId('location-full')).toHaveTextContent('/library?tag=fastapi');
   });

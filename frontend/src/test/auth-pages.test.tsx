@@ -622,7 +622,7 @@ describe('Alternância de rotas, atalho demo e guardas padrão em AppRoutes', ()
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
 
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'Minha Biblioteca' }),
+      await screen.findByRole('heading', { level: 2, name: 'Biblioteca' }),
     ).toBeInTheDocument();
 
     server.use(
@@ -636,7 +636,7 @@ describe('Alternância de rotas, atalho demo e guardas padrão em AppRoutes', ()
 
     renderFullRoutes([ROUTES.REGISTER]);
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'Minha Biblioteca' }),
+      await screen.findByRole('heading', { level: 2, name: 'Biblioteca' }),
     ).toBeInTheDocument();
   });
 });

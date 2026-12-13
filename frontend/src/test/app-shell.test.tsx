@@ -183,7 +183,7 @@ describe('AppShell — navegação, identidade e conta demo', () => {
     renderAppAt([ROUTES.LIBRARY]);
 
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'Minha Biblioteca' }),
+      await screen.findByRole('heading', { level: 2, name: 'Biblioteca' }),
     ).toBeInTheDocument();
 
     expect(screen.getAllByRole('main')).toHaveLength(1);
@@ -199,13 +199,13 @@ describe('AppShell — navegação, identidade e conta demo', () => {
 
     await user.click(collectionsLink);
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'Minhas Coleções' }),
+      await screen.findByRole('heading', { level: 2, name: 'Coleções' }),
     ).toBeInTheDocument();
     expect(collectionsLink).toHaveAttribute('aria-current', 'page');
 
     await user.click(tagsLink);
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'Gerenciar Tags' }),
+      await screen.findByRole('heading', { level: 2, name: 'Tags' }),
     ).toBeInTheDocument();
     expect(tagsLink).toHaveAttribute('aria-current', 'page');
 
@@ -230,7 +230,7 @@ describe('AppShell — navegação, identidade e conta demo', () => {
     renderAppAt([ROUTES.LIBRARY]);
 
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'Minha Biblioteca' }),
+      await screen.findByRole('heading', { level: 2, name: 'Biblioteca' }),
     ).toBeInTheDocument();
 
     const demoBanner = screen.getByRole('status');
@@ -432,7 +432,7 @@ describe('Logout no AppShell', () => {
     const { queryClient } = renderAppAt([ROUTES.LIBRARY]);
 
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'Minha Biblioteca' }),
+      await screen.findByRole('heading', { level: 2, name: 'Biblioteca' }),
     ).toBeInTheDocument();
     queryClient.setQueryData(['links', 'list'], [{ id: 'link-privado' }]);
 
@@ -466,7 +466,7 @@ describe('Logout no AppShell', () => {
     renderAppAt([ROUTES.COLLECTIONS]);
 
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'Minhas Coleções' }),
+      await screen.findByRole('heading', { level: 2, name: 'Coleções' }),
     ).toBeInTheDocument();
 
     const menu = await openAccountMenu(user, 'Leitor Editorial');
