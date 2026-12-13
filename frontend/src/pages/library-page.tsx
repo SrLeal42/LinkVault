@@ -274,7 +274,7 @@ export function LibraryPage({
     <div className={styles.page}>
       <header className={styles.pageHeader}>
         <div className={styles.headerCopy}>
-          <h2 className={styles.pageTitle}>Minha Biblioteca</h2>
+          <h2 className={styles.pageTitle}>Biblioteca</h2>
         </div>
 
         <Button

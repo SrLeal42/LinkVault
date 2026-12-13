@@ -147,7 +147,7 @@ export function TagsPage(): React.JSX.Element {
     <div className={styles.page}>
       <header className={styles.pageHeader}>
         <div className={styles.headerCopy}>
-          <h2 className={styles.pageTitle}>Gerenciar Tags</h2>
+          <h2 className={styles.pageTitle}>Tags</h2>
         </div>
       </header>
 

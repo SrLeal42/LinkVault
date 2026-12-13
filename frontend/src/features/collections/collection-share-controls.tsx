@@ -83,8 +83,14 @@ export function CollectionShareControls({
     );
   }
 
+  const privateRowClass = isCard
+    ? [styles.cardPrivateRow, isDemo ? styles.cardPrivateRowWithHint : '']
+        .filter(Boolean)
+        .join(' ')
+    : styles.bannerPrivateRow;
+
   return (
-    <div className={isCard ? styles.cardPrivateRow : styles.bannerPrivateRow}>
+    <div className={privateRowClass}>
       {!isCard && !isDemo && (
         <p className={styles.privateHint}>
           Visível apenas na sua conta. Compartilhe para gerar um endereço público somente leitura

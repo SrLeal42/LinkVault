@@ -97,7 +97,7 @@ export function CollectionsPage(): React.JSX.Element {
     <div className={styles.page}>
       <header className={styles.pageHeader}>
         <div className={styles.headerCopy}>
-          <h2 className={styles.pageTitle}>Minhas Coleções</h2>
+          <h2 className={styles.pageTitle}>Coleções</h2>
           <p className={styles.pageSubtitle}>
             Coleções nascem visíveis apenas na sua conta. Compartilhe quando quiser gerar um link
             somente leitura sem expor suas notas pessoais.
